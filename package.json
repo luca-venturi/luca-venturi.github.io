@@ -1,0 +1,6 @@
+{
+  "name": "slitherlink-website",
+  "private": true,
+  "description": "Static Slitherlink website. No build step: package.json only tells Node that js/ uses ES modules (for tools/engine-cli.mjs).",
+  "type": "module"
+}
