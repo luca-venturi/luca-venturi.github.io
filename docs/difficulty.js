@@ -1,12 +1,12 @@
 // Draws docs/difficulty.html from docs/tiers.js: the staircase of tiers per
 // level, then one card per tier with its examples (checked by the solver).
-// In the Kanagawa theme the page is in Japanese (the head script sets lang="ja").
-import { LEVELS, TIERS, EXAMPLES, analyse } from './tiers.js';
+// The head script sets the language for the selected theme.
+import { LEVELS, TIERS, EXAMPLES, analyse } from './tiers.js?v=4';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PAD = 0.62; // room around the dots of a mini board
 const SCALE = 54; // pixels per cell
-const LANG = document.documentElement.lang === 'ja' ? 'ja' : 'en';
+const LANG = document.documentElement.lang;
 
 // Page text that is not in docs/tiers.js. Functions build text with numbers.
 const STRINGS = {
@@ -74,11 +74,107 @@ const STRINGS = {
     trial: ['テクニック1〜9で行き詰まる', '仮定：この辺は線', 'テクニック1〜9を使う', '矛盾', 'だからその辺は×：続ける'],
     trialNote: '模式図です。行き詰まった仮定の中でさらに仮定を重ね、必要に応じて戻ります（バックトラック）。このレベルのパズルには少なくとも一度の仮定が必要です。生成プログラムは解がひとつに決まることも確かめます。',
   },
+  it: {
+    docTitle: 'Slitherlink · Tecniche per difficoltà',
+    brand: 'Slitherlink',
+    back: 'Torna al gioco',
+    title: 'Tecniche per difficoltà',
+    lead: 'Ogni livello aggiunge alcune <strong>tecniche</strong> a quelle dei livelli più facili. La difficoltà di un rompicapo è il livello più facile che permette di risolverlo fino in fondo. Il generatore conserva solo i rompicapi su cui il livello precedente si blocca.',
+    schemaTitle: 'Tecniche disponibili per difficoltà',
+    stairsAria: 'Tecniche usate a ogni livello di difficoltà',
+    stairsNote: 'Leggi ogni colonna dall’alto verso il basso. Ogni barra parte dal livello che introduce la tecnica, indicato dal colore, e prosegue fino al livello più difficile. Seleziona una riga per vedere la tecnica con i suoi esempi.',
+    legendTitle: 'Come leggere gli esempi',
+    legendNote: 'All’apertura della pagina il risolutore verifica ogni esempio. I segni colorati si trovano al livello della tecnica. Ai livelli più facili o disattivando quella tecnica, la deduzione si blocca.',
+    tierHead: 'Tecnica',
+    usesHead: 'Usa',
+    tiersPrefix: 'tecniche ',
+    usesIt: 'la usa',
+    notUsed: 'no',
+    level: (n) => `Livello ${n}`,
+    tier: (n) => `Tecnica ${n}`,
+    range: (a, b) => (a === b ? `la tecnica ${a}` : `le tecniche ${a}–${b}`),
+    adds: (added, earlier) => `Aggiunge ${added}.${earlier ? ` Usa anche ${earlier}.` : ''}`,
+    in: 'int.',
+    out: 'est.',
+    play: 'Gioca a questo rompicapo',
+    outOfDate: 'Esempio non allineato al risolutore: ',
+    legend: ['Punti e un numero', 'Linea già nota', '× già nota', 'Nuova linea', 'Nuova ×', 'Casella interna', 'Casella esterna',
+      'Nuovo colore', 'Zona indicata nell’esempio', 'Fuori dal bordo'],
+    chain: ['Supponiamo che questo lato sia una linea', 'qui l’altro lato va segnato con una ×', 'questa casella è quindi esterna come la vicina',
+      'il lato accanto a una casella interna è una linea', 'questo 2 non può usare un altro lato', '…', 'il primo lato va quindi segnato con una ×'],
+    chainNote: 'Schema. L’ipotesi porta a una contraddizione, quindi il lato va segnato con una ×. Ogni passaggio riguarda un lato o una casella e deriva da un numero, da un punto, da un lato con le due caselle adiacenti o dall’anello. La catena può proseguire per quanti passaggi servono, alternando linee e colori. Il risolutore esamina insieme tutte le catene sulla griglia con 2-SAT.',
+    trial: ['Le tecniche 1–9 si fermano', 'ipotesi: questo lato è una linea', 'applica le tecniche 1–9', 'contraddizione', 'segna il lato con una × e continua'],
+    trialNote: 'Schema. Se un’ipotesi non basta per proseguire, se ne aggiungono altre e si torna indietro quando serve (backtracking). I rompicapi di questo livello richiedono almeno un’ipotesi. Il generatore verifica anche che la soluzione sia unica.',
+  },
+  es: {
+    docTitle: 'Slitherlink · Técnicas por dificultad',
+    brand: 'Slitherlink',
+    back: 'Volver al juego',
+    title: 'Técnicas por dificultad',
+    lead: 'Cada nivel añade <strong>técnicas</strong> a las de los niveles anteriores. La dificultad de un rompecabezas es el nivel más fácil que permite resolverlo por completo. El generador solo conserva los rompecabezas en los que el nivel anterior se atasca.',
+    schemaTitle: 'Técnicas disponibles por dificultad',
+    stairsAria: 'Técnicas que utiliza cada nivel de dificultad',
+    stairsNote: 'Lee cada columna de arriba abajo. Las barras empiezan en el nivel que introduce la técnica, indicado por su color, y se prolongan hasta el nivel más difícil. Selecciona una fila para ver la técnica con sus ejemplos.',
+    legendTitle: 'Cómo leer los ejemplos',
+    legendNote: 'Al abrir la página, el solucionador comprueba cada ejemplo. Las marcas de color se deducen en el nivel de la técnica. La deducción se atasca en los niveles más fáciles o al desactivar esa técnica.',
+    tierHead: 'Técnica',
+    usesHead: 'Usa',
+    tiersPrefix: 'técnicas ',
+    usesIt: 'la usa',
+    notUsed: 'no',
+    level: (n) => `Nivel ${n}`,
+    tier: (n) => `Técnica ${n}`,
+    range: (a, b) => (a === b ? `la técnica ${a}` : `las técnicas ${a}–${b}`),
+    adds: (added, earlier) => `Añade ${added}.${earlier ? ` También usa ${earlier}.` : ''}`,
+    in: 'int.',
+    out: 'ext.',
+    play: 'Jugar a este rompecabezas',
+    outOfDate: 'El ejemplo no coincide con el solucionador: ',
+    legend: ['Puntos y un número', 'Línea conocida', '× conocida', 'Nueva línea', 'Nueva ×', 'Casilla interior', 'Casilla exterior',
+      'Nuevo color', 'Zona señalada en el ejemplo', 'Fuera del tablero'],
+    chain: ['Supón que este lado es una línea', 'en este punto, se marca el otro lado con una ×', 'esta casilla queda fuera, igual que su vecina',
+      'su lado junto a una casilla interior es una línea', 'este 2 ya no puede usar su otro lado', '…', 'por tanto, el primer lado se marca con una ×'],
+    chainNote: 'Esquema. La suposición lleva a una contradicción, así que se marca el lado con una ×. Cada paso se refiere a un lado o a una casilla y se deduce de un número, un punto, un lado con sus dos casillas contiguas o del lazo. La cadena puede tener tantos pasos como haga falta y mezclar líneas y colores. El solucionador comprueba a la vez todas las cadenas del tablero con 2-SAT.',
+    trial: ['Las técnicas 1–9 se atascan', 'supón que este lado es una línea', 'aplica las técnicas 1–9', 'contradicción', 'marca el lado con una × y sigue'],
+    trialNote: 'Esquema. Si una suposición no basta para avanzar, se prueban otras a partir de ella y se retrocede cuando hace falta (backtracking). Los rompecabezas de este nivel requieren al menos una suposición. El generador también comprueba que la solución sea única.',
+  },
+  nl: {
+    docTitle: 'Slitherlink · Technieken per moeilijkheidsgraad',
+    brand: 'Slitherlink',
+    back: 'Terug naar het spel',
+    title: 'Technieken per moeilijkheidsgraad',
+    lead: 'Elk niveau voegt <strong>technieken</strong> toe aan die van de makkelijkere niveaus. De moeilijkheidsgraad van een puzzel is het makkelijkste niveau waarmee je hem helemaal kunt oplossen. De generator bewaart alleen puzzels waarop het vorige niveau vastloopt.',
+    schemaTitle: 'Beschikbare technieken per niveau',
+    stairsAria: 'Technieken die elk moeilijkheidsniveau gebruikt',
+    stairsNote: 'Lees elke kolom van boven naar beneden. Elke balk begint bij het niveau dat de techniek introduceert, herkenbaar aan de kleur, en loopt door tot het moeilijkste niveau. Kies een rij om de techniek en de voorbeelden te zien.',
+    legendTitle: 'De voorbeelden lezen',
+    legendNote: 'Bij het openen van deze pagina controleert de oplosser elk voorbeeld. De gekleurde markeringen volgen uit de techniek op het bijbehorende niveau. Op een makkelijker niveau of zonder die techniek loopt de oplosser vast.',
+    tierHead: 'Techniek',
+    usesHead: 'Gebruikt',
+    tiersPrefix: 'technieken ',
+    usesIt: 'gebruikt',
+    notUsed: 'nee',
+    level: (n) => `Niveau ${n}`,
+    tier: (n) => `Techniek ${n}`,
+    range: (a, b) => (a === b ? `techniek ${a}` : `technieken ${a}–${b}`),
+    adds: (added, earlier) => `Voegt ${added} toe.${earlier ? ` Gebruikt ook ${earlier}.` : ''}`,
+    in: 'bin.',
+    out: 'bui.',
+    play: 'Speel deze puzzel',
+    outOfDate: 'Het voorbeeld komt niet overeen met de oplosser: ',
+    legend: ['Stippen en een getal', 'Bekende lijn', 'Bekend kruisje', 'Nieuwe lijn', 'Nieuw kruisje', 'Vak binnen de lus', 'Vak buiten de lus',
+      'Nieuwe kleur', 'Gebied uit het voorbeeld', 'Buiten het bord'],
+    chain: ['Stel dat deze zijde een lijn is', 'bij deze stip krijgt die zijde een kruisje', 'dit vak ligt dus net als het buurvak buiten de lus',
+      'de zijde naast een vak binnen de lus is een lijn', 'deze 2 kan zijn overgebleven zijde dus niet gebruiken', '…', 'de eerste zijde krijgt dus een kruisje'],
+    chainNote: 'Schema. De aanname leidt tot een tegenspraak, dus de zijde krijgt een kruisje. Elke stap gaat over één zijde of vak en volgt uit een getal, een stip, een zijde met de twee aangrenzende vakken of de lus. De keten kan zo lang zijn als nodig en lijnen en kleuren combineren. De oplosser controleert alle ketens op het bord tegelijk met 2-SAT.',
+    trial: ['Technieken 1–9 lopen vast', 'stel dat deze zijde een lijn is', 'pas technieken 1–9 toe', 'tegenspraak', 'zet een kruisje bij de zijde en ga verder'],
+    trialNote: 'Schema. Als een aanname niet genoeg is om verder te komen, probeer je binnen die aanname andere mogelijkheden. Ga zo nodig terug naar een vorige aanname (backtracking). Puzzels van dit niveau vereisen minstens één aanname. De generator controleert ook of er precies één oplossing is.',
+  },
 };
-const T = STRINGS[LANG];
+const T = STRINGS[LANG] || STRINGS.en;
 
 // A text field of a level, tier or example, in the page's language.
-const tx = (item, field) => (LANG === 'ja' && item.ja && item.ja[field]) || item[field];
+const tx = (item, field) => item[LANG]?.[field] ?? item[field];
 
 function h(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);

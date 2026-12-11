@@ -55,9 +55,9 @@ repository root). The empty `.nojekyll` file tells GitHub Pages to serve files a
 * Every board has the cell size of a 10×10 board fitted to the window, so bigger
   boards scroll between the header and the buttons (the keyboard pen keeps the
   selected edge in view).
-* The menu (top right) has the Rules, the Commands, the Difficulty page (what each
-  level may use, with examples) and three themes: Light, Dark and Kanagawa (the
-  Great Wave as background, the game in Japanese).
+* The top-right menu opens the Rules, Commands, Difficulty page, and theme
+  picker. Light and Dark use English. The artwork themes change the page language
+  to Japanese (Kanagawa), Italian (Piazza), Spanish (Memory), or Dutch (Day and night).
 * Progress (today's dailies and the practice game, kept separately), settings,
   theme and the stock of ready puzzles are kept in the browser (localStorage).
 
@@ -65,11 +65,12 @@ repository root). The empty `.nojekyll` file tells GitHub Pages to serve files a
 
 ```
 index.html, css/style.css     the page (themes are CSS custom properties)
+css/art-themes.css            artwork backgrounds and palettes shared with the Difficulty page
 js/app.js                     page controller: buttons, menu, overlays, daily/practice, storage, links
 js/daily.js                   daily seeds, and which puzzles the stock keeps ready (no page code)
-js/i18n.js                    page text in English and Japanese (Kanagawa theme)
+js/i18n.js                    game text in English, Japanese, Italian, Spanish, and Dutch
 docs/difficulty.html          the difficulty tiers, with examples checked by the solver
-img/                          the Great Wave, background of the Kanagawa theme
+img/                          background artwork
 favicon.svg                   tab icon: 輪 (wa, "ring, loop"), outlined from Noto Sans CJK JP Bold
 js/board.js                   SVG board: drawing, mouse/touch/keyboard input
 js/game.js                    a game: marks, undo history, solved check
@@ -151,18 +152,19 @@ puzzles.
 
 The browser code is tested too, without a browser: `tools/web.test.mjs` (run by
 `python/tests/test_web.py`) checks the daily seeds, the stock targets, the puzzle
-stock with fake workers, and that every page text exists in English and Japanese.
+stock with fake workers, and that every interface string exists in all five languages.
 A fingerprint test fails when the generator's output changes, as a reminder to bump
 `STORE_VERSION`.
 
 To run the web tests and the Chromium regression test, install the test
 dependencies with `npm ci`, run `npx playwright install chromium`, then run
-`npm test`. The browser test starts Cairo games from the shape picker with
-pre-Cairo scripts available at their old URLs.
+`npm test`. The browser tests start Cairo games with pre-Cairo scripts available
+at their old URLs and check that the artwork and language apply across both pages.
 
 When publishing changes to the game scripts, bump the `?v=` value on the app
-script in `index.html` and its module imports and worker URL in `js/` together.
-This keeps GitHub Pages caches from mixing releases.
+script in `index.html`, its module imports and worker URL in `js/`, and the
+corresponding script URLs on the Difficulty page. This keeps GitHub Pages
+caches from mixing releases.
 
 Most boards generate in under a second. The largest boards on Hard and Very
 hard can take several seconds. To let players start a new game immediately, the
@@ -178,9 +180,19 @@ everything ready. **When the generator changes, bump `STORE_VERSION` in
 
 ## Credits
 
-Background of the Kanagawa theme: Katsushika Hokusai, *Under the Wave off Kanagawa*
-(*Kanagawa oki nami ura*), about 1830–32, from the series *Thirty-six Views of
-Mount Fuji*. Scan from The Metropolitan Museum of Art, H. O. Havemeyer Collection,
-object 45434, public domain (Open Access, CC0). Fonts: Cormorant Garamond, Jost,
-Shippori Mincho and Zen Kaku Gothic New, from Google Fonts (SIL Open Font License).
+- **Kanagawa** uses Katsushika Hokusai’s *Under the Wave off Kanagawa*, about
+  1830–32, from *Thirty-six Views of Mount Fuji*. The Metropolitan Museum of Art
+  scan is from the H. O. Havemeyer Collection, object 45434 (Open Access, CC0).
+- **Piazza** uses Giorgio de Chirico’s *Piazza d’Italia*, dated 1913 by Artchive.
+  [Artwork reproduction](https://www.artchive.com/artwork/piazza-d-italia-giorgio-de-chirico-1913-paris-france/)
+- **Memory** uses Salvador Dalí’s *The Persistence of Memory* (1931). MoMA credits
+  © Salvador Dalí, Gala-Salvador Dalí Foundation / Artists Rights Society (ARS),
+  New York. [MoMA collection](https://www.moma.org/collection/works/79018)
+- **Day and night** uses M. C. Escher’s *Day and Night* (1938), © The M. C. Escher
+  Company, Baarn, Holland. [Escher in The Palace](https://www.escherinhetpaleis.nl/en/about-escher/masterpieces/day-and-night)
+
+The Piazza, Memory, and Day and night artwork is displayed with permission.
+
+Cormorant Garamond, Jost, Shippori Mincho and Zen Kaku Gothic New are from Google
+Fonts (SIL Open Font License).
 The tab icon's 輪 is outlined from Noto Sans CJK JP Bold (SIL Open Font License).

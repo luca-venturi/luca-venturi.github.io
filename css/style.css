@@ -82,7 +82,7 @@
   }
 }
 
-/* Japanese page: hidden until the text has been switched (see index.html). */
+/* Localized pages: hidden until the text has been switched (see index.html). */
 .i18n-pending body { visibility: hidden; }
 
 * { box-sizing: border-box; }
@@ -161,7 +161,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; text-transform:
   right: 0;
   top: calc(100% + 8px);
   z-index: 20;
-  min-width: 270px;
+  width: min(320px, calc(100vw - 32px));
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -197,29 +197,30 @@ button { font: inherit; color: inherit; letter-spacing: inherit; text-transform:
 .menu-sep { height: 1px; margin: 6px 8px; background: var(--hairline); }
 
 .menu-group {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 8px 6px 14px;
+  display: grid;
+  gap: 8px;
+  padding: 6px 8px;
 }
 
-.menu-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.menu-label { padding-inline: 6px; font-size: 13px; color: var(--muted); }
 
 .segmented {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--hover);
 }
 
 .segmented button {
+  min-height: 36px;
   border: 0;
-  border-radius: 999px;
-  padding: 6px 10px;
+  border-radius: 9px;
+  padding: 5px 6px;
   background: transparent;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.15;
   cursor: pointer;
   color: var(--muted);
 }
@@ -567,6 +568,7 @@ kbd {
   .brand { font-size: 19px; letter-spacing: 0.26em; }
   .btn { min-width: 0; padding: 10px 14px; font-size: 12px; letter-spacing: 0.12em; }
   .controls { gap: 8px; }
+  .controls .btn { padding-inline: 10px; }
   .card { padding: 24px 20px 20px; }
   .keys { grid-template-columns: 1fr; gap: 2px 0; }
   .keys dd { margin-bottom: 8px; color: var(--muted); }

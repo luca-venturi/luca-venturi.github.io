@@ -13,6 +13,7 @@ const contentTypes = {
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
 };
 const oldShapeModules = new Set(['js/daily.js', 'js/i18n.js', 'js/engine/grids.js']);
 const oldImporters = new Set([
@@ -100,5 +101,58 @@ test('Cairo Daily and Practice open after an upgrade on the GitHub Pages project
   await start.click();
   await checkBoard(page, 7, 5, 98, 'cairo', false);
   assert.equal(new URL(page.url()).hash, '#cairo-7x7-3-123456');
+  assert.deepEqual(errors, []);
+});
+
+test('art themes localize the game and Difficulty page and survive navigation', { timeout: 45_000 }, async (t) => {
+  const site = await serveProject(t);
+  const browser = await chromium.launch({ executablePath: process.env.SLITHERLINK_TEST_CHROMIUM });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 }, colorScheme: 'light' });
+  await context.route('**/*', (route) => route.request().url().startsWith(site) ? route.continue() : route.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(site);
+
+  for (const [name, lang, newGame, image] of [
+    ['Piazza', 'it', 'Nuova partita', 'piazza.jpg'],
+    ['Memory', 'es', 'Nueva partida', 'memory.jpg'],
+    ['Day and night', 'nl', 'Nieuwe puzzel', 'day-and-night.webp'],
+  ]) {
+    await page.locator('#menu-button').click();
+    const choice = page.getByRole('menuitemradio', { name, exact: true });
+    const bounds = await choice.boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320);
+    await choice.click();
+    assert.equal(await choice.getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    assert.equal(await page.locator('#new-game').textContent(), newGame);
+    assert.ok(await page.evaluate(async (expected) => {
+      const url = new URL(`img/${expected}`, location.href).href;
+      const background = getComputedStyle(document.body, '::before').backgroundImage;
+      if (!background.includes(url)) return false;
+      const artwork = new Image();
+      artwork.src = url;
+      await artwork.decode();
+      return artwork.naturalWidth > 0;
+    }, image));
+
+    await page.locator('a[data-i18n="menu.difficulty"]').click();
+    await page.locator('#stairs .stairs-row').first().waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    assert.ok(await page.locator('h1').textContent() !== 'Difficulty tiers');
+    assert.ok(await page.evaluate((expected) =>
+      getComputedStyle(document.body, '::before').backgroundImage.includes(`/img/${expected}`), image));
+    await page.locator('.back').click();
+    await page.locator('#new-game').filter({ hasText: newGame }).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+  }
+
+  await page.locator('#menu-button').click();
+  await page.locator('[data-theme-choice="light"]').click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await page.locator('#new-game').textContent(), 'New game');
   assert.deepEqual(errors, []);
 });

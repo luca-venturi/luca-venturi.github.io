@@ -1,0 +1,80 @@
+/* Shared by the game and the Difficulty page. */
+:root[data-theme="piazza"] {
+  --artwork: url("../img/piazza.jpg");
+  --art-position: 50% 50%;
+  --paper: 246 232 202;
+  --panel: 255 247 230;
+  --text: 48 39 27;
+  --secondary: 92 72 52;
+  --selection: 128 74 45;
+  --l1: #d0ac88;
+  --l2: #b89069;
+  --l3: #a47550;
+  --l4: #815738;
+  --l5: #623c28;
+}
+
+:root[data-theme="memory"] {
+  --artwork: url("../img/memory.jpg");
+  --art-position: 47% 56%;
+  --paper: 239 230 208;
+  --panel: 250 245 233;
+  --text: 38 42 50;
+  --secondary: 76 81 88;
+  --selection: 48 93 120;
+  --l1: #a6bbc5;
+  --l2: #83a3b4;
+  --l3: #648397;
+  --l4: #47697f;
+  --l5: #2d4e63;
+}
+
+:root[data-theme="day-night"] {
+  --artwork: url("../img/day-and-night.webp");
+  --art-position: 50% 40%;
+  --paper: 235 233 227;
+  --panel: 248 247 243;
+  --text: 34 36 36;
+  --secondary: 74 78 77;
+  --selection: 76 101 98;
+  --l1: #b1bcb9;
+  --l2: #909f9c;
+  --l3: #738683;
+  --l4: #516865;
+  --l5: #384946;
+}
+
+:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) {
+  --bg: rgb(var(--paper));
+  --surface: rgb(var(--panel));
+  --ink: rgb(var(--text));
+  --muted: rgb(var(--secondary));
+  --accent: rgb(var(--selection));
+  --hairline: rgb(var(--text) / 0.20);
+  --hover: rgb(var(--text) / 0.07);
+  --guide: rgb(var(--text) / 0.33);
+  --accent-soft: rgb(var(--selection) / 0.26);
+  --error: #a23830;
+  --inside: rgb(var(--selection) / 0.17);
+  --outside: rgb(var(--text) / 0.13);
+  --band: rgb(var(--text) / 0.06);
+  --scrim: rgb(var(--paper) / 0.79);
+  --scrim-light: rgb(var(--paper) / 0.90);
+  --shadow: 0 18px 50px rgb(var(--text) / 0.15), 0 2px 8px rgb(var(--text) / 0.08);
+  color-scheme: light;
+}
+
+:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) body {
+  isolation: isolate;
+}
+
+:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, rgb(var(--paper) / 0.89) 18%, rgb(var(--paper) / 0.67)),
+    var(--artwork) var(--art-position) / cover no-repeat;
+  pointer-events: none;
+}

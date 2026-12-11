@@ -213,9 +213,12 @@ test('the stock is kept in localStorage', async () => {
 
 // ---- page text -------------------------------------------------------------------
 
-test('every page text exists in English and Japanese', () => {
-  const en = Object.keys(STRINGS.en).sort();
-  assert.deepEqual(Object.keys(STRINGS.ja).sort(), en);
+test('every page text exists in every supported language', () => {
+  const keys = Object.keys(STRINGS.en).sort();
+  assert.deepEqual(Object.keys(STRINGS).sort(), ['en', 'es', 'it', 'ja', 'nl']);
+  for (const [lang, strings] of Object.entries(STRINGS)) {
+    assert.deepEqual(Object.keys(strings).sort(), keys, lang);
+  }
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const used = [...html.matchAll(/data-i18n(?:-html|-aria)?="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(used.length > 20);

@@ -5,13 +5,13 @@
 // for everyone on the same day) and practice ones (random, made on the fly). Opening the site shows today's 10 x 10 Medium daily; a reload (or
 // coming back from the Difficulty page) shows the game being played, with its
 // progress. Each kind keeps its own saved progress.
-import { PREBUILT } from './puzzles.js?v=3';
-import { Game, LINE, CROSS, EMPTY } from './game.js?v=3';
-import { setLanguage, t, language } from './i18n.js?v=3';
-import { BoardView, extent } from './board.js?v=3';
-import { makeGrid } from './engine/grids.js?v=3';
-import { PuzzleStock } from './generator-client.js?v=3';
-import { SIZES, SHAPES, today, dailySeed, dailyKey, dailyFromMark, stockTargets } from './daily.js?v=3';
+import { PREBUILT } from './puzzles.js?v=4';
+import { Game, LINE, CROSS, EMPTY } from './game.js?v=4';
+import { setLanguage, t, language } from './i18n.js?v=4';
+import { BoardView, extent } from './board.js?v=4';
+import { makeGrid } from './engine/grids.js?v=4';
+import { PuzzleStock } from './generator-client.js?v=4';
+import { SIZES, SHAPES, today, dailySeed, dailyKey, dailyFromMark, stockTargets } from './daily.js?v=4';
 
 const PRACTICE_KEY = 'slitherlink:game'; // the practice game (named before dailies existed)
 const DAILY_KEY = 'slitherlink:daily'; // today's daily games, by shape, size and level
@@ -93,7 +93,8 @@ function playDaily(spec) {
 
 function formatDay(date) {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(language() === 'ja' ? 'ja-JP' : 'en-GB',
+  const locale = language() === 'en' ? 'en-GB' : language();
+  return new Date(y, m - 1, d).toLocaleDateString(locale,
     { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
@@ -479,21 +480,24 @@ document.querySelectorAll('.overlay').forEach((overlay) => {
 
 // ---- theme -------------------------------------------------------------------
 
-// The Kanagawa theme also switches the page to Japanese.
+const themeChoices = Array.from(document.querySelectorAll('[data-theme-choice]'));
+
 function applyTheme(theme) {
   const root = document.documentElement;
-  root.dataset.theme = theme;
-  if (theme === 'kanagawa' && !document.getElementById('jp-fonts')) {
+  const selected = themeChoices.find((choice) => choice.dataset.themeChoice === theme) || themeChoices[0];
+  const { themeChoice, lang = themeChoice === 'kanagawa' ? 'ja' : 'en' } = selected.dataset;
+  root.dataset.theme = themeChoice;
+  if (lang === 'ja' && !document.getElementById('jp-fonts')) {
     const link = document.createElement('link');
     link.id = 'jp-fonts';
     link.rel = 'stylesheet';
     link.href = JP_FONTS;
     document.head.appendChild(link);
   }
-  setLanguage(theme === 'kanagawa' ? 'ja' : 'en');
+  setLanguage(lang);
   root.classList.remove('i18n-pending');
-  document.querySelectorAll('[data-theme-choice]').forEach((b) => {
-    b.setAttribute('aria-checked', String(b.dataset.themeChoice === theme));
+  themeChoices.forEach((b) => {
+    b.setAttribute('aria-checked', String(b === selected));
   });
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -504,7 +508,7 @@ function showCaption() {
   ui.caption.textContent = describe(game.puzzle) + (game.solved ? ` · ${t('caption.solved')}` : '');
 }
 
-document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+themeChoices.forEach((b) => {
   b.addEventListener('click', () => {
     prefs.theme = b.dataset.themeChoice;
     saveJSON(PREFS_KEY, prefs);
@@ -567,8 +571,7 @@ function sessionSet(key, value) {
 
 // ---- boot ----------------------------------------------------------------------
 
-const THEMES = ['light', 'dark', 'kanagawa'];
-applyTheme(THEMES.includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'light');
+applyTheme(document.documentElement.dataset.theme);
 drawExample();
 closeOverlays();
 renderPanel();

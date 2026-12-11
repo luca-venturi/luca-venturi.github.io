@@ -10,29 +10,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/art-themes.css?v=4">
   <script>
     // Apply the saved theme before the first paint (no flash of the wrong colours).
-    // The Kanagawa theme is in Japanese: load its fonts now and keep the page
-    // hidden until js/app.js has switched the text (at most 2 s).
+    // Hide the English markup until js/app.js translates it (at most 2 s).
     try {
+      var languages = { light: 'en', dark: 'en', kanagawa: 'ja', piazza: 'it', memory: 'es', 'day-night': 'nl' };
       var t = JSON.parse(localStorage.getItem('slitherlink:prefs') || '{}').theme;
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (!Object.prototype.hasOwnProperty.call(languages, t)) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
+      document.documentElement.lang = languages[t];
       if (t === 'kanagawa') {
         var link = document.createElement('link');
         link.id = 'jp-fonts';
         link.rel = 'stylesheet';
         link.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap';
         document.head.appendChild(link);
-        document.documentElement.lang = 'ja';
+      }
+      if (languages[t] !== 'en') {
         document.documentElement.classList.add('i18n-pending');
         setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 2000);
       }
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
   <!-- Keep this version in sync with the module imports and worker URL in js/. -->
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
   <header class="topbar">
@@ -49,9 +52,12 @@
         <div class="menu-group" role="group" aria-label="Theme" data-i18n-aria="menu.theme">
           <span class="menu-label" data-i18n="menu.theme">Theme</span>
           <div class="segmented" id="theme-switch">
-            <button role="menuitemradio" data-theme-choice="light" aria-checked="false" data-i18n="theme.light">Light</button>
-            <button role="menuitemradio" data-theme-choice="dark" aria-checked="false" data-i18n="theme.dark">Dark</button>
-            <button role="menuitemradio" data-theme-choice="kanagawa" aria-checked="false" data-i18n="theme.kanagawa">Kanagawa</button>
+            <button role="menuitemradio" data-theme-choice="light" data-lang="en" aria-checked="false" data-i18n="theme.light">Light</button>
+            <button role="menuitemradio" data-theme-choice="dark" data-lang="en" aria-checked="false" data-i18n="theme.dark">Dark</button>
+            <button role="menuitemradio" data-theme-choice="kanagawa" data-lang="ja" aria-checked="false" data-i18n="theme.kanagawa">Kanagawa</button>
+            <button role="menuitemradio" data-theme-choice="piazza" data-lang="it" aria-checked="false" data-i18n="theme.piazza">Piazza</button>
+            <button role="menuitemradio" data-theme-choice="memory" data-lang="es" aria-checked="false" data-i18n="theme.memory">Memory</button>
+            <button role="menuitemradio" data-theme-choice="day-night" data-lang="nl" aria-checked="false" data-i18n="theme.day-night">Day and night</button>
           </div>
         </div>
       </div>

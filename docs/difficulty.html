@@ -8,19 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="../css/art-themes.css?v=4">
   <script>
-    // Same theme as the game. Kanagawa is in Japanese: load its fonts and keep the
-    // page hidden until difficulty.js has written the text (at most 2 s).
+    // Use the saved game theme, and hide translated text until difficulty.js is ready.
     try {
       var t = JSON.parse(localStorage.getItem('slitherlink:prefs') || '{}').theme;
-      if (t !== 'light' && t !== 'dark' && t !== 'kanagawa') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var languages = { light: 'en', dark: 'en', kanagawa: 'ja', piazza: 'it', memory: 'es', 'day-night': 'nl' };
+      if (!Object.prototype.hasOwnProperty.call(languages, t)) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var lang = languages[t];
       document.documentElement.dataset.theme = t;
-      if (t === 'kanagawa') {
+      if (lang === 'ja') {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap';
         document.head.appendChild(link);
-        document.documentElement.lang = 'ja';
+      }
+      if (lang !== 'en') {
+        document.documentElement.lang = lang;
         document.documentElement.classList.add('i18n-pending');
         setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 2000);
       }
@@ -79,6 +83,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 12px clamp(16px, 4vw, 40px);
       border-bottom: 1px solid var(--hairline);
     }
@@ -88,7 +93,7 @@
       font: 300 22px/1.6 var(--font-title);
       letter-spacing: 0.32em;
     }
-    .back { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+    .back { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; text-align: right; color: var(--muted); text-decoration: none; }
     .back:hover { color: var(--ink); }
 
     main { max-width: 1000px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 40px) 80px; }
@@ -97,6 +102,8 @@
       font: 300 clamp(30px, 5vw, 44px)/1.15 var(--font-title);
       letter-spacing: 0.14em;
       text-transform: uppercase;
+      overflow-wrap: anywhere;
+      hyphens: auto;
     }
     .lead { max-width: 720px; margin: 0 0 28px; color: var(--muted); }
     .lead strong { color: var(--ink); font-weight: 500; }
@@ -152,7 +159,7 @@
 
     /* ---- levels and tiers ---- */
     .level { margin-top: 44px; }
-    .level h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 4px; font-size: 13px; }
+    .level h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 4px; font-size: 13px; }
     .level h2 .swatch { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
     .level h2 .name {
       font: 300 26px/1.2 var(--font-title);
@@ -204,12 +211,13 @@
     @media (max-width: 640px) {
       .stairs-row { grid-template-columns: minmax(0, 1.4fr) repeat(5, minmax(0, 1fr)); }
       .stairs-label { font-size: 13px; }
-      .stairs-head span { font-size: 9px; letter-spacing: 0.08em; }
+      .stairs-row .stairs-label > span, .stairs-head span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+      .stairs-head span { padding-inline: 2px; font-size: 9px; letter-spacing: 0.04em; }
       .tier code { margin-left: 0; }
       .wide-only { display: none; }
     }
   </style>
-  <script type="module" src="difficulty.js"></script>
+  <script type="module" src="difficulty.js?v=4"></script>
 </head>
 <body>
   <header class="topbar">
