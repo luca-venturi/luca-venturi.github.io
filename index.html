@@ -2,186 +2,107 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071125">
   <title>Slitherlink</title>
-  <meta name="description" content="Play Slitherlink online: connect the dots into a single loop that matches every number.">
-  <meta name="theme-color" content="#F3EDE1">
-  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=8">
-  <link rel="stylesheet" href="css/art-themes.css?v=8">
-  <script>
-    // Apply the saved theme before the first paint (no flash of the wrong colours).
-    // Hide the English markup until js/app.js translates it (at most 2 s).
-    try {
-      var languages = { light: 'en', dark: 'en', kanagawa: 'ja', roma: 'it' };
-      var t = JSON.parse(localStorage.getItem('slitherlink:prefs') || '{}').theme;
-      if (t === 'piazza') t = 'roma';
-      if (!Object.prototype.hasOwnProperty.call(languages, t)) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-      document.documentElement.lang = languages[t];
-      if (t === 'kanagawa') {
-        var link = document.createElement('link');
-        link.id = 'jp-fonts';
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap';
-        document.head.appendChild(link);
-      }
-      if (languages[t] !== 'en') {
-        document.documentElement.classList.add('i18n-pending');
-        setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 2000);
-      }
-    } catch (e) { document.documentElement.dataset.theme = 'light'; }
-  </script>
-  <!-- Keep this version in sync with the module imports and worker URL in js/. -->
-  <script type="module" src="js/app.js?v=8"></script>
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Geist, Inter, system-ui, sans-serif;
+      background: #071125;
+    }
+
+    body { margin: 0; }
+
+    main {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 47%, #162c55, #071125 53%, #040b19);
+    }
+
+    main::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background: radial-gradient(circle, #a4dfff55 1px, transparent 1.5px) center / 29px 29px;
+      mask-image: radial-gradient(ellipse 390px 310px at center, black, transparent);
+    }
+
+    .play {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      box-sizing: border-box;
+      max-width: 100%;
+      padding: .52em 1.03em .59em;
+      border: 1px solid #d7feff;
+      border-radius: .4em;
+      background: linear-gradient(115deg, #dbfcff, #7cecff 54%, #82f1d4);
+      box-shadow: inset 0 1px 0 #fff9, 0 0 0 7px #a9f9ff19, 0 0 46px #49dafa55,
+        0 14px 42px #020710aa;
+      color: #091b2d;
+      font-size: clamp(2rem, 8vw, 3.75rem);
+      font-weight: 760;
+      line-height: 1.05;
+      letter-spacing: -.065em;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .play::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: linear-gradient(105deg, transparent 36%, #fff9 49%, transparent 63%);
+      transform: translateX(-100%);
+      pointer-events: none;
+      animation: shine 4.8s ease-in-out infinite;
+    }
+
+    .play:hover {
+      transform: translateY(-3px);
+      box-shadow: inset 0 1px 0 #fff9, 0 0 0 8px #a9f9ff25, 0 0 66px #49dafa85,
+        0 19px 46px #020710bb;
+    }
+
+    .play:active { transform: translateY(1px); }
+
+    .play:focus-visible {
+      outline: 2px solid #e4fcff;
+      outline-offset: 10px;
+    }
+
+    @keyframes shine {
+      0%, 15% { transform: translateX(-100%); }
+      36%, 100% { transform: translateX(100%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .play { transition: none; }
+      .play:hover, .play:active { transform: none; }
+      .play::after { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Slitherlink, home" data-i18n="brand" data-i18n-aria="brandAria">Slitherlink</a>
-    <div class="menu">
-      <button class="icon-btn" id="menu-button" aria-label="Menu" data-i18n-aria="menuAria" aria-haspopup="true" aria-expanded="false" aria-controls="menu-list">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <div class="menu-list" id="menu-list" role="menu" hidden>
-        <button role="menuitem" data-view="rules" data-i18n="menu.rules">Rules</button>
-        <button role="menuitem" data-view="commands" data-i18n="menu.commands">Commands</button>
-        <a role="menuitem" href="docs/difficulty.html" data-i18n="menu.difficulty">Difficulty</a>
-        <div class="menu-sep" role="separator"></div>
-        <div class="menu-group" role="group" aria-label="Theme" data-i18n-aria="menu.theme">
-          <span class="menu-label" data-i18n="menu.theme">Theme</span>
-          <div class="segmented" id="theme-switch">
-            <button role="menuitemradio" data-theme-choice="light" data-lang="en" aria-checked="false" data-i18n="theme.light">Light</button>
-            <button role="menuitemradio" data-theme-choice="dark" data-lang="en" aria-checked="false" data-i18n="theme.dark">Dark</button>
-            <button role="menuitemradio" data-theme-choice="kanagawa" data-lang="ja" aria-checked="false" data-i18n="theme.kanagawa">Kanagawa</button>
-            <button role="menuitemradio" data-theme-choice="roma" data-lang="it" aria-checked="false" data-i18n="theme.roma">Roma</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="stage">
-    <p class="caption" id="caption">&nbsp;</p>
-    <div class="board-wrap" id="board-wrap">
-      <svg id="board" role="application" aria-label="Slitherlink board" data-i18n-aria="boardAria" aria-describedby="caption"></svg>
-      <div class="busy" id="busy" hidden>
-        <div class="banner">
-          <svg class="spinner" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="8" width="24" height="24" rx="1"/></svg>
-          <p data-i18n="busy.text">Generating…</p>
-          <button class="btn small" id="busy-cancel" data-i18n="busy.cancel">Cancel</button>
-        </div>
-      </div>
-      <div class="solved" id="solved" hidden>
-        <div class="banner">
-          <h2 data-i18n="solved.title">Solved</h2>
-          <p id="solved-question" data-i18n="solved.question">Play a new one?</p>
-          <div class="row">
-            <button class="btn primary" id="solved-new" data-i18n="solved.new">New game</button>
-            <button class="btn" id="solved-close" data-i18n="solved.close">Not now</button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <main>
+    <a class="play" href="/slitherlink/">slitherlink</a>
   </main>
-
-  <p class="toast" id="toast" role="status" hidden></p>
-
-  <footer class="controls">
-    <button class="btn" id="undo" data-i18n="btn.undo">Undo</button>
-    <button class="btn" id="reset" data-i18n="btn.reset">Reset</button>
-    <button class="btn primary" id="new-game" data-i18n="btn.new">New game</button>
-  </footer>
-
-  <div class="overlay" id="new-game-panel" role="dialog" aria-modal="true" aria-labelledby="new-title" hidden>
-    <div class="card">
-      <button class="icon-btn close" data-close aria-label="Close" data-i18n-aria="close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <h2 id="new-title" data-i18n="panel.title">New game</h2>
-      <div class="field">
-        <div class="field-head"><span id="type-label" data-i18n="panel.type">Type</span></div>
-        <div class="choices" role="radiogroup" aria-labelledby="type-label" id="type-choices">
-          <button role="radio" data-mode="daily" data-i18n="type.daily">Daily</button>
-          <button role="radio" data-mode="practice" data-i18n="type.practice">Practice</button>
-        </div>
-      </div>
-      <div class="field">
-        <div class="field-head"><span id="size-label" data-i18n="panel.size">Size</span></div>
-        <div class="choices" role="radiogroup" aria-labelledby="size-label" id="size-choices">
-          <button role="radio" data-size="7">7 × 7</button>
-          <button role="radio" data-size="10">10 × 10</button>
-          <button role="radio" data-size="15">15 × 15</button>
-          <button role="radio" data-size="20">20 × 20</button>
-        </div>
-      </div>
-      <div class="field">
-        <div class="field-head"><span id="level-label" data-i18n="panel.difficulty">Difficulty</span></div>
-        <div class="choices" role="radiogroup" aria-labelledby="level-label" id="level-choices">
-          <button role="radio" data-level="1" data-i18n="level.1">Very easy</button>
-          <button role="radio" data-level="2" data-i18n="level.2">Easy</button>
-          <button role="radio" data-level="3" data-i18n="level.3">Medium</button>
-          <button role="radio" data-level="4" data-i18n="level.4">Hard</button>
-          <button role="radio" data-level="5" data-i18n="level.5">Very hard</button>
-        </div>
-      </div>
-      <div class="field">
-        <div class="field-head"><span id="shape-label" data-i18n="panel.shape">Shape</span></div>
-        <div class="choices" role="radiogroup" aria-labelledby="shape-label" id="shape-choices">
-          <button role="radio" data-kind="square" data-i18n="shape.square">Squares</button>
-          <button role="radio" data-kind="hex" data-i18n="shape.hex">Hexagons</button>
-          <button role="radio" data-kind="cairo" data-i18n="cairo">cairo</button>
-        </div>
-      </div>
-      <div class="row end">
-        <button class="btn" data-close data-i18n="panel.cancel">Cancel</button>
-        <button class="btn primary" id="start" data-i18n="panel.start">Start</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
-    <div class="card">
-      <button class="icon-btn close" data-close aria-label="Close" data-i18n-aria="close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <h2 id="rules-title" data-i18n="rules.title">Rules</h2>
-      <p class="lead" data-i18n-html="rules.lead">Connect neighbouring dots with lines to draw <strong>one single loop</strong>.</p>
-      <ol class="rules">
-        <li data-i18n="rules.1">The loop is closed. It never branches, crosses or touches itself.</li>
-        <li data-i18n="rules.2">Each number tells how many sides of its cell are part of the loop.</li>
-        <li data-i18n="rules.3">A cell without a number can have any number of sides on the loop.</li>
-      </ol>
-      <div class="example">
-        <figure><svg id="example-puzzle" aria-label="Example puzzle" data-i18n-aria="rules.puzzleAria"></svg><figcaption data-i18n="rules.puzzle">Puzzle</figcaption></figure>
-        <figure><svg id="example-solution" aria-label="Its solution" data-i18n-aria="rules.solutionAria"></svg><figcaption data-i18n="rules.solution">Solution</figcaption></figure>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="commands" role="dialog" aria-modal="true" aria-labelledby="commands-title" hidden>
-    <div class="card">
-      <button class="icon-btn close" data-close aria-label="Close" data-i18n-aria="close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <h2 id="commands-title" data-i18n="cmd.title">Commands</h2>
-      <h3 data-i18n="cmd.mouse">Mouse &amp; touch</h3>
-      <dl class="keys">
-        <dt data-i18n="cmd.click">Click an edge</dt><dd data-i18n="cmd.clickDo">Cycles: empty → line → × → empty</dd>
-        <dt data-i18n="cmd.right">Right-click</dt><dd data-i18n="cmd.rightDo">Cycles the other way</dd>
-      </dl>
-      <h3 data-i18n="cmd.keyboard">Keyboard</h3>
-      <dl class="keys">
-        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd data-i18n="cmd.arrows">Move the selected edge, like a pen along the grid (the ring shows which end it moves from)</dd>
-        <dt><kbd>Q</kbd></dt><dd data-i18n="cmd.q">Draw a line (press again to erase)</dd>
-        <dt><kbd>W</kbd></dt><dd data-i18n="cmd.w">Mark × "no line" (press again to erase)</dd>
-        <dt><kbd>⌫</kbd> <kbd>Del</kbd></dt><dd data-i18n="cmd.erase">Erase the selected edge</dd>
-        <dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></dt><dd data-i18n="cmd.undo">Undo</dd>
-        <dt><kbd>Esc</kbd></dt><dd data-i18n="cmd.esc">Deselect, or close a window</dd>
-      </dl>
-    </div>
-  </div>
+  <script>
+    const puzzle = /^#(?:square|hex|cairo)-\d{1,2}x\d{1,2}-[1-5]-\d{1,10}$/;
+    if (puzzle.test(location.hash)) {
+      location.replace('/slitherlink/' + location.search + location.hash);
+    }
+  </script>
 </body>
 </html>
