@@ -1,6 +1,7 @@
+import math
 import unittest
 
-from slitherlink.grids import OUTSIDE, hexagonal, make_grid, octagonal, square
+from slitherlink.grids import OUTSIDE, cairo, hexagonal, make_grid, square
 from slitherlink.loops import clues_for, loop_edges, random_loop
 from slitherlink.rng import Rng
 
@@ -56,11 +57,29 @@ class GridTest(unittest.TestCase):
         self.assertEqual(g.face_edges[1][3], 1)  # shares its left edge with face 0
 
     def test_other_shapes(self):
-        for g in (hexagonal(4, 5), octagonal(4, 3), make_grid("hex", 1, 1)):
+        for g in (hexagonal(4, 5), make_grid("hex", 1, 1)):
             self.check_planar(g)
-        self.assertEqual(octagonal(3, 3).num_faces, 9 + 4)
-        self.assertEqual({len(e) for e in octagonal(3, 3).face_edges}, {4, 8})
         self.assertEqual({len(e) for e in hexagonal(3, 3).face_edges}, {6})
+
+    def test_cairo_tiling(self):
+        for rows, cols in ((1, 1), (1, 4), (4, 1), (4, 3)):
+            with self.subTest(rows=rows, cols=cols):
+                g = cairo(rows, cols)
+                self.check_planar(g)
+                self.assertEqual(g.num_faces, 2 * rows * cols)
+                self.assertEqual({len(edges) for edges in g.face_edges}, {5})
+                for cycle in g.face_vertices:
+                    cosines = []
+                    for i, v in enumerate(cycle):
+                        x, y = g.coords[v]
+                        px, py = g.coords[cycle[i - 1]]
+                        nx, ny = g.coords[cycle[(i + 1) % len(cycle)]]
+                        a, b = (px - x, py - y), (nx - x, ny - y)
+                        cosines.append((a[0] * b[0] + a[1] * b[1]) /
+                                       (math.hypot(*a) * math.hypot(*b)))
+                    # Three 120-degree angles and two right angles.
+                    for actual, expected in zip(sorted(cosines), (-0.5, -0.5, -0.5, 0, 0)):
+                        self.assertAlmostEqual(actual, expected)
 
 
 class LoopTest(unittest.TestCase):
@@ -88,7 +107,7 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(len(seen), len(adjacency))
 
     def test_random_loops_are_single_loops(self):
-        for g in (square(6, 6), square(9, 13), hexagonal(6, 6), octagonal(5, 5)):
+        for g in (square(6, 6), square(9, 13), hexagonal(6, 6), cairo(5, 5)):
             for seed in range(15):
                 on = loop_edges(g, random_loop(g, Rng(seed)))
                 self.assert_single_loop(g, on)

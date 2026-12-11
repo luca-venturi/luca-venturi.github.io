@@ -1,5 +1,5 @@
 // SVG view of a board: draws dots, clues and marks, and turns pointer input
-// into actions. Works for any planar grid (square, hexagonal, octagonal).
+// into actions. Works for any planar grid.
 import { LINE, CROSS } from './game.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

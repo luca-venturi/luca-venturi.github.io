@@ -1,10 +1,10 @@
 // Daily puzzles, and which puzzles to keep ready: plain functions with no page
 // or storage access, so that tools/web.test.mjs can check them.
 
-// The board sizes on offer. Octagon boards have about twice as many cells as
+// The board sizes on offer. Cairo boards have twice as many cells as
 // square boards of the same size, so they stop at 15 x 15.
-export const SIZES = { square: [7, 10, 15, 20], hex: [7, 10, 15, 20], octagon: [7, 10, 15] };
-export const SHAPES = ['square', 'hex', 'octagon']; // this order is part of the daily seeds
+export const SIZES = { square: [7, 10, 15, 20], hex: [7, 10, 15, 20], cairo: [7, 10, 15] };
+export const SHAPES = ['square', 'hex', 'cairo']; // this order is part of the daily seeds
 
 // A day on the player's own calendar, as 'YYYY-MM-DD'. The daily puzzles change
 // at local midnight.
@@ -25,14 +25,14 @@ export const dailyKey = (spec) => `${spec.kind}-${spec.rows}-${spec.level}`;
 
 // The daily named by a 'daily:hex-10-3' mark, or null.
 export function dailyFromMark(mark) {
-  const m = /^daily:(square|hex|octagon)-(\d+)-([1-5])$/.exec(mark || '');
-  if (!m || !SIZES[m[1]].includes(Number(m[2]))) return null;
+  const m = /^daily:([a-z]+)-(\d+)-([1-5])$/.exec(mark || '');
+  if (!m || !SHAPES.includes(m[1]) || !SIZES[m[1]].includes(Number(m[2]))) return null;
   return { kind: m[1], rows: Number(m[2]), cols: Number(m[2]), level: Number(m[3]) };
 }
 
 // Rough cost of making a puzzle, relative: the shape (cells per size squared,
 // and how hard they are to fill) times the level.
-const SHAPE_COST = { square: 1, hex: 1.5, octagon: 3 };
+const SHAPE_COST = { square: 1, hex: 1.5, cairo: 3 };
 const LEVEL_COST = [0, 1, 8, 9, 40, 60];
 const QUICK = 10000; // below this cost a puzzle takes well under a second
 

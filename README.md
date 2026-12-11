@@ -47,10 +47,11 @@ repository root). The empty `.nojekyll` file tells GitHub Pages to serve files a
   * **Practice**: a random puzzle generated on the fly.
 * Reloading the page (or coming back from the Difficulty page) shows the game you
   were playing, with its progress.
-* **New game** opens a panel: type (Daily or Practice), size (7×7, 10×10, 15×15 or
-  20×20; octagons stop at 15×15), difficulty 1–5, and the cell shape (squares,
-  hexagons, octagons). For a practice puzzle the address bar identifies the
-  puzzle (`#square-10x10-3-123456`), so a link reproduces the same puzzle.
+* In **New game**, choose Daily or Practice, a size, a difficulty from 1 to 5,
+  and a shape (Squares, Hexagons, or Cairo pentagons). Cairo comes in 7×7,
+  10×10 and 15×15, with two pentagons per row-column position. Squares and
+  Hexagons also come in 20×20. The address bar identifies a practice puzzle
+  (`#cairo-7x7-3-123456`), so sharing the link reproduces it.
 * Every board has the cell size of a 10×10 board fitted to the window, so bigger
   boards scroll between the header and the buttons (the keyboard pen keeps the
   selected edge in view).
@@ -155,9 +156,9 @@ A fingerprint test fails when the generator's output changes, as a reminder to b
 `STORE_VERSION`. The page itself (opening, reloads, panel, layout) is checked by
 hand in a browser.
 
-Typical generation times: well under a second for most boards; 2–5 s for the
-biggest Very hard ones (20×20 squares and hexagons, 15×15 octagons). So that New
-game is instant, the page keeps a stock of ready puzzles, made in the background by
+Most boards generate in under a second. The largest boards on Hard and Very
+hard can take several seconds. To let players start a new game immediately, the
+page keeps a stock of ready puzzles, made in the background by
 up to 4 workers as soon as the site opens: all 55 of today's dailies, one practice
 puzzle for every size and difficulty of the selected shape, and two for the
 selected one (one to play now, one for later). Quick puzzles are made first, then

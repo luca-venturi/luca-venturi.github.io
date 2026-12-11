@@ -15,7 +15,7 @@ The region outside the board is not a face. Wherever a face index is expected,
 A board is built from vertex coordinates plus, for every face, the cycle of its
 vertices. Everything else (edges, incidences, corners) is derived by
 :class:`Grid`. This is why the solver and the generator never need to know
-whether the faces are squares, hexagons or octagons.
+whether the faces are squares, hexagons or Cairo pentagons.
 
 Determinism matters: edge and corner ids are assigned in a fixed order so that
 the JavaScript port (``js/engine/grids.js``) produces exactly the same ids.
@@ -27,7 +27,7 @@ import math
 
 OUTSIDE = -1
 
-KINDS = ("square", "hex", "octagon")
+KINDS = ("square", "hex", "cairo")
 
 
 class Grid:
@@ -189,52 +189,30 @@ def hexagonal(rows, cols):
                          lambda p: (p[0] * half_root3, p[1] * 0.5))
 
 
-def octagonal(rows, cols):
-    """A rows x cols board of octagons with small squares between them (4.8.8 tiling).
-
-    Octagons have edge length 1 and are centred on a lattice of pitch 1 + sqrt(2).
-    The diamond-shaped squares sit where four octagons meet. Coordinates are kept
-    exact as pairs (a, b) meaning (a + b*sqrt(2)) / 2.
-    """
+def cairo(rows, cols):
+    """A Cairo tiling patch with two pentagons per checkerboard square."""
     if rows < 1 or cols < 1:
         raise ValueError("a board needs at least one row and one column")
 
-    def add(p, q):
-        return (p[0] + q[0], p[1] + q[1])
-
-    # Octagon vertices relative to the centre, clockwise from the top-left one
-    # (screen coordinates, y grows downwards). Units: (a, b) = (a + b*sqrt2)/2.
-    one, h = (1, 0), (1, 1)  # 1/2 and (1 + sqrt2)/2
-    neg = lambda p: (-p[0], -p[1])  # noqa: E731
-    octagon = [
-        (neg(one), neg(h)), (one, neg(h)), (h, neg(one)), (h, one),
-        (one, h), (neg(one), h), (neg(h), one), (neg(h), neg(one)),
-    ]
-    pitch = (2, 2)  # 1 + sqrt2  ->  (2 + 2*sqrt2) / 2
-
-    def centre(r, c):
-        return ((pitch[0] * c + 2, pitch[1] * c + 2), (pitch[0] * r + 2, pitch[1] * r + 2))
-
+    # Two pentagons share a short edge across a square of side sqrt(3). On odd
+    # squares rotate the pair a quarter turn so the zigzag edges fit together.
+    # A lattice point (ax, bx, ay, by) is ((ax*sqrt(3)+bx)/2, (ay*sqrt(3)+by)/2).
+    left, right = (0, 1, 1, 0), (2, -1, 1, 0)
+    horizontal = (
+        ((1, 0, 0, -1), (2, 0, 0, 0), right, left, (0, 0, 0, 0)),
+        ((1, 0, 2, 1), (0, 0, 2, 0), left, right, (2, 0, 2, 0)),
+    )
+    vertical = tuple(tuple((2 - ay, -by, ax, bx) for ax, bx, ay, by in face)
+                     for face in horizontal)
     faces = []
-    for r in range(rows):
-        for c in range(cols):
-            cx, cy = centre(r, c)
-            faces.append([(add(cx, dx), add(cy, dy)) for dx, dy in octagon])
-    # Diamonds between octagons (r, c), (r, c+1), (r+1, c), (r+1, c+1): squares of
-    # side 1 turned by 45 degrees, so their half-diagonal is sqrt2/2 -> (0, 1).
-    s = (0, 1)
-    for r in range(rows - 1):
-        for c in range(cols - 1):
-            cx, cy = centre(r, c)
-            hx, hy = add(cx, (1, 1)), add(cy, (1, 1))  # where the four octagons meet
-            faces.append([
-                (hx, add(hy, neg(s))), (add(hx, s), hy),
-                (hx, add(hy, s)), (add(hx, neg(s)), hy),
-            ])
-    root2 = math.sqrt(2)
-    return _from_lattice("octagon", rows, cols, faces,
-                         lambda p: ((p[0][0] + p[0][1] * root2) / 2,
-                                    (p[1][0] + p[1][1] * root2) / 2))
+    for row in range(rows):
+        for col in range(cols):
+            pair = vertical if (row + col) % 2 else horizontal
+            for face in pair:
+                faces.append([(ax + 2 * col, bx, ay + 2 * row, by) for ax, bx, ay, by in face])
+    root3 = math.sqrt(3)
+    return _from_lattice("cairo", rows, cols, faces,
+                         lambda p: ((p[0] * root3 + p[1]) / 2, (p[2] * root3 + p[3]) / 2))
 
 
 def make_grid(kind, rows, cols):
@@ -242,6 +220,6 @@ def make_grid(kind, rows, cols):
         return square(rows, cols)
     if kind == "hex":
         return hexagonal(rows, cols)
-    if kind == "octagon":
-        return octagonal(rows, cols)
+    if kind == "cairo":
+        return cairo(rows, cols)
     raise ValueError(f"unknown grid kind {kind!r} (expected one of {KINDS})")

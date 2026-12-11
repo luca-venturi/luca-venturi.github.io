@@ -254,7 +254,7 @@ function showSolved(fresh) {
 // ---- shareable address: #square-10x10-4-123456 ---------------------------------
 // Practice puzzles only: a daily puzzle is found by its date.
 
-const HASH = /^#(square|hex|octagon)-(\d{1,2})x(\d{1,2})-([1-5])-(\d{1,10})$/;
+const HASH = /^#([a-z]+)-(\d{1,2})x(\d{1,2})-([1-5])-(\d{1,10})$/;
 
 function setHash(puzzle) {
   const hash = puzzle.daily || puzzle.seed === undefined || puzzle.seed === null ? ''
@@ -264,7 +264,7 @@ function setHash(puzzle) {
 
 function specFromHash() {
   const m = HASH.exec(location.hash);
-  if (!m) return null;
+  if (!m || !SHAPES.includes(m[1])) return null;
   const rows = Number(m[2]);
   const cols = Number(m[3]);
   if (rows !== cols || !SIZES[m[1]].includes(rows)) return null;

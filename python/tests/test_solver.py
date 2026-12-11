@@ -14,7 +14,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 # What the generator makes from a few fixed seeds, for each STORE_VERSION of
 # js/generator-client.js (see test_generator_fingerprint).
-GENERATOR_FINGERPRINTS = {1: "0a8b0132706bf936"}
+GENERATOR_FINGERPRINTS = {1: "0a8b0132706bf936", 2: "d9a19cb60ed7b5bd"}
 
 
 def solve_marks(code, level):
@@ -159,7 +159,7 @@ class GeneratedPuzzlesTest(unittest.TestCase):
         # players). This test fails until it is bumped and the new fingerprint
         # is added to GENERATOR_FINGERPRINTS.
         specs = [("square", 5, level, 1) for level in range(1, 6)]
-        specs += [("hex", 4, 2, 1), ("hex", 4, 4, 1), ("octagon", 4, 3, 1), ("octagon", 4, 5, 1)]
+        specs += [("hex", 4, 2, 1), ("hex", 4, 4, 1), ("cairo", 4, 3, 1), ("cairo", 4, 5, 1)]
         codes = "\n".join(generate(k, n, n, lv, s).code() for k, n, lv, s in specs)
         fingerprint = hashlib.sha256(codes.encode()).hexdigest()[:16]
         with open(os.path.join(ROOT, "js", "generator-client.js")) as f:
@@ -175,7 +175,7 @@ class GeneratedPuzzlesTest(unittest.TestCase):
         self.assertEqual(a.code(), b.code())
 
     def test_other_shapes(self):
-        for kind in ("hex", "octagon"):
+        for kind in ("hex", "cairo"):
             for level in (EASY, HARD):
                 with self.subTest(kind=kind, level=level):
                     p = generate(kind, 4, 4, level, 2)

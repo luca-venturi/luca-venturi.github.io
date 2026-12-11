@@ -6,7 +6,7 @@
 // The area beyond the border is not a face; OUTSIDE (-1) stands for it.
 
 export const OUTSIDE = -1;
-export const KINDS = ['square', 'hex', 'octagon'];
+export const KINDS = ['square', 'hex', 'cairo'];
 
 export class Grid {
   constructor(kind, rows, cols, coords, faceCycles) {
@@ -147,47 +147,35 @@ export function hexagonal(rows, cols) {
   return fromLattice('hex', rows, cols, faces, (p) => [p[0] * halfRoot3, p[1] * 0.5]);
 }
 
-export function octagonal(rows, cols) {
+export function cairo(rows, cols) {
   if (rows < 1 || cols < 1) throw new Error('a board needs at least one row and one column');
-  // Exact coordinates: a point is [ax, bx, ay, by] meaning
-  // x = (ax + bx*sqrt2) / 2 and y = (ay + by*sqrt2) / 2.
-  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
-  const neg = (p) => [-p[0], -p[1]];
-  const one = [1, 0]; // 1/2
-  const h = [1, 1]; // (1 + sqrt2) / 2
-  const octagon = [
-    [neg(one), neg(h)], [one, neg(h)], [h, neg(one)], [h, one],
-    [one, h], [neg(one), h], [neg(h), one], [neg(h), neg(one)],
+  // Two pentagons share a short edge in each square of a checkerboard.
+  // Their tips interlock with the pairs rotated by 90 degrees next to them.
+  // A lattice point [ax, bx, ay, by] is ((ax*sqrt3+bx)/2, (ay*sqrt3+by)/2).
+  const left = [0, 1, 1, 0];
+  const right = [2, -1, 1, 0];
+  const horizontal = [
+    [[1, 0, 0, -1], [2, 0, 0, 0], right, left, [0, 0, 0, 0]],
+    [[1, 0, 2, 1], [0, 0, 2, 0], left, right, [2, 0, 2, 0]],
   ];
-  const centre = (r, c) => [[2 * c + 2, 2 * c + 2], [2 * r + 2, 2 * r + 2]];
-  const point = (x, y) => [x[0], x[1], y[0], y[1]];
+  const vertical = horizontal.map((face) => face.map(([ax, bx, ay, by]) => [2 - ay, -by, ax, bx]));
   const faces = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const [cx, cy] = centre(r, c);
-      faces.push(octagon.map(([dx, dy]) => point(add(cx, dx), add(cy, dy))));
+      const pair = (r + c) % 2 === 0 ? horizontal : vertical;
+      for (const face of pair) {
+        faces.push(face.map(([ax, bx, ay, by]) => [ax + 2 * c, bx, ay + 2 * r, by]));
+      }
     }
   }
-  const s = [0, 1]; // sqrt2 / 2
-  for (let r = 0; r < rows - 1; r++) {
-    for (let c = 0; c < cols - 1; c++) {
-      const [cx, cy] = centre(r, c);
-      const hx = add(cx, [1, 1]);
-      const hy = add(cy, [1, 1]);
-      faces.push([
-        point(hx, add(hy, neg(s))), point(add(hx, s), hy),
-        point(hx, add(hy, s)), point(add(hx, neg(s)), hy),
-      ]);
-    }
-  }
-  const root2 = Math.sqrt(2);
-  return fromLattice('octagon', rows, cols, faces,
-    (p) => [(p[0] + p[1] * root2) / 2, (p[2] + p[3] * root2) / 2]);
+  const root3 = Math.sqrt(3);
+  return fromLattice('cairo', rows, cols, faces,
+    ([ax, bx, ay, by]) => [(ax * root3 + bx) / 2, (ay * root3 + by) / 2]);
 }
 
 export function makeGrid(kind, rows, cols) {
   if (kind === 'square') return square(rows, cols);
   if (kind === 'hex') return hexagonal(rows, cols);
-  if (kind === 'octagon') return octagonal(rows, cols);
+  if (kind === 'cairo') return cairo(rows, cols);
   throw new Error(`unknown grid kind ${kind}`);
 }

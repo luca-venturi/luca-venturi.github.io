@@ -64,6 +64,7 @@ test('daily seeds depend only on the date, shape, size and level', () => {
   // Pinned: changing them changes everyone's daily puzzles (and loses the day's progress).
   assert.equal(dailySeed('2026-12-10', square(10, 3)), 9840103);
   assert.equal(dailySeed('2026-12-10', { kind: 'hex', rows: 7, cols: 7, level: 3 }), 9840373);
+  assert.equal(dailySeed('2026-12-10', { kind: 'cairo', rows: 7, cols: 7, level: 3 }), 9840673);
   assert.equal(dailySeed('2026-12-11', square(10, 3)), 9841103);
   const seeds = [];
   for (const kind of SHAPES) {
@@ -82,9 +83,9 @@ test('today is the date on the local calendar', () => {
 });
 
 test('a daily mark names a daily, or nothing', () => {
-  const spec = { kind: 'octagon', rows: 15, cols: 15, level: 5 };
+  const spec = { kind: 'cairo', rows: 15, cols: 15, level: 5 };
   assert.deepEqual(dailyFromMark(`daily:${dailyKey(spec)}`), spec);
-  for (const bad of [null, '', 'practice', 'daily:10-3', 'daily:octagon-20-3', 'daily:square-10-6', 'daily:circle-10-3']) {
+  for (const bad of [null, '', 'practice', 'daily:10-3', 'daily:cairo-20-3', 'daily:square-10-6', 'daily:octagon-10-3']) {
     assert.equal(dailyFromMark(bad), null, String(bad));
   }
 });
@@ -105,8 +106,8 @@ test('the stock keeps every daily, one practice puzzle per size and level, two o
   const at = (kind, size, level) => targets.findIndex((t) => t.seed !== null && key(t) === `${kind}-${size}-${level}`);
   assert.equal(key(targets[1]), 'square-7-1');
   assert.ok(at('square', 7, 1) < at('square', 10, 1));
-  assert.ok(at('square', 20, 3) < at('octagon', 15, 5), 'quick before slow');
-  assert.ok(at('octagon', 15, 5) < at('square', 20, 4), 'slowest first');
+  assert.ok(at('square', 20, 3) < at('cairo', 15, 5), 'quick before slow');
+  assert.ok(at('cairo', 15, 5) < at('square', 20, 4), 'slowest first');
 
   // On Daily the selected daily comes first; dailies already played are left out.
   const onDaily = stockTargets({ ...selection, mode: 'daily' }, { 'square-10-3': {} }, '2026-12-10');
@@ -201,7 +202,7 @@ test('the stock is kept in localStorage', async () => {
   assert.deepEqual(Object.keys(stored()), [stockKey(square(7, 2))]);
 
   // A stock saved by an older generator (another STORE_VERSION) is ignored.
-  storage.set(STOCK, JSON.stringify({ version: 0, ready: { [stockKey(square(7, 2))]: [{ clues: 'old' }] } }));
+  storage.set(STOCK, JSON.stringify({ version: 1, ready: { [stockKey(square(7, 2))]: [{ clues: 'old' }] } }));
   FakeWorker.all = [];
   stock = new PuzzleStock();
   const waiting = stock.take(square(7, 2));

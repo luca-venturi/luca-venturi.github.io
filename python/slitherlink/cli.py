@@ -17,6 +17,7 @@ import sys
 import time
 
 from .generator import generate
+from .grids import KINDS
 from .puzzle import Puzzle
 from .solver import HARD, LEVEL_NAMES, Contradiction, SearchLimit, Solver, grade, search
 
@@ -116,7 +117,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
 
     g = sub.add_parser("generate", help="generate puzzles")
-    g.add_argument("--kind", default="square", choices=["square", "hex", "octagon"])
+    g.add_argument("--kind", default="square", choices=KINDS)
     g.add_argument("--size", type=int, default=7, help="rows and columns (default 7)")
     g.add_argument("--rows", type=int)
     g.add_argument("--cols", type=int)

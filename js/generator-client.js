@@ -11,7 +11,7 @@ const MAX_EXTRA = 2; // extra workers for a player kept waiting while all are bu
 const MAX_MISSES = 3; // random puzzles that came out empty in a row: stop trying
 const STORE_KEY = 'slitherlink:stock';
 // Bump when the generator changes: puzzles kept from the old one are dropped.
-const STORE_VERSION = 1;
+const STORE_VERSION = 2;
 
 export function randomSeed() {
   const buf = new Uint32Array(1);

@@ -35,7 +35,7 @@ class ParityTest(unittest.TestCase):
         self.assertEqual(js["values"], [r.next_u32() for _ in range(50)])
 
     def test_grids(self):
-        shapes = [("square", 4, 6), ("hex", 3, 4), ("octagon", 3, 3)]
+        shapes = [("square", 4, 6), ("hex", 3, 4), ("cairo", 1, 1), ("cairo", 3, 4)]
         results = run_js([{"op": "grid", "kind": k, "rows": r, "cols": c} for k, r, c in shapes])
         for (kind, rows, cols), js in zip(shapes, results):
             g = make_grid(kind, rows, cols)
@@ -50,7 +50,7 @@ class ParityTest(unittest.TestCase):
 
     def test_generator_and_solver(self):
         specs = [(kind, size, level, seed)
-                 for kind, size in (("square", 5), ("square", 8), ("hex", 5), ("octagon", 4))
+                 for kind, size in (("square", 5), ("square", 8), ("hex", 5), ("cairo", 4))
                  for level in (1, 2, 3, 4, 5)
                  for seed in (1, 2)]
         requests = [{"op": "generate", "kind": k, "rows": n, "cols": n, "level": lv, "seed": s}
