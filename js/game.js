@@ -1,5 +1,5 @@
 // The state of one game: the puzzle, the player's marks and the undo history.
-import { makeGrid, OUTSIDE } from './engine/grids.js?v=6';
+import { makeGrid, OUTSIDE } from './engine/grids.js?v=8';
 
 export const EMPTY = 0;
 export const LINE = 1;

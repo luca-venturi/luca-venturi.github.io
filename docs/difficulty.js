@@ -1,7 +1,7 @@
 // Draws docs/difficulty.html from docs/tiers.js: the staircase of tiers per
 // level, then one card per tier with its examples (checked by the solver).
 // The head script sets the language for the selected theme.
-import { LEVELS, TIERS, EXAMPLES, analyse } from './tiers.js?v=6';
+import { LEVELS, TIERS, EXAMPLES, analyse } from './tiers.js?v=8';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PAD = 0.62; // room around the dots of a mini board
@@ -105,38 +105,6 @@ const STRINGS = {
     chainNote: 'Schema. L’ipotesi porta a una contraddizione, quindi il lato va segnato con una ×. Ogni passaggio riguarda un lato o una casella e deriva da un numero, da un punto, da un lato con le due caselle adiacenti o dall’anello. La catena può proseguire per quanti passaggi servono, alternando linee e colori. Il risolutore esamina insieme tutte le catene sulla griglia con 2-SAT.',
     trial: ['Le tecniche 1–9 si fermano', 'ipotesi: questo lato è una linea', 'applica le tecniche 1–9', 'contraddizione', 'segna il lato con una × e continua'],
     trialNote: 'Schema. Se un’ipotesi non basta per proseguire, se ne aggiungono altre e si torna indietro quando serve (backtracking). I rompicapi di questo livello richiedono almeno un’ipotesi. Il generatore verifica anche che la soluzione sia unica.',
-  },
-  de: {
-    docTitle: 'Slitherlink · Techniken nach Schwierigkeitsgrad',
-    brand: 'Slitherlink',
-    back: 'Zurück zum Spiel',
-    title: 'Techniken nach Schwierigkeitsgrad',
-    lead: 'Jede Stufe ergänzt die <strong>Techniken</strong> der leichteren Stufen. Die Schwierigkeit eines Rätsels entspricht der leichtesten Stufe, mit der es sich vollständig lösen lässt. Der Generator behält nur Rätsel, bei denen die vorherige Stufe nicht weiterkommt.',
-    schemaTitle: 'Verfügbare Techniken pro Stufe',
-    stairsAria: 'Verwendete Techniken nach Schwierigkeitsgrad',
-    stairsNote: 'Lies jede Spalte von oben nach unten. Jeder Balken beginnt auf der Stufe, auf der die Technik eingeführt wird. Die Farbe kennzeichnet diese Stufe. Der Balken reicht bis zur schwersten Stufe. Wähle eine Zeile, um die Technik mit Beispielen zu sehen.',
-    legendTitle: 'So liest du die Beispiele',
-    legendNote: 'Beim Öffnen der Seite prüft der Löser jedes Beispiel. Die farbigen Markierungen ergeben sich auf der angegebenen Stufe. Auf leichteren Stufen oder bei ausgeschalteter Technik findet der Löser sie nicht.',
-    tierHead: 'Technik',
-    usesHead: 'Verwendet',
-    tiersPrefix: 'Techniken ',
-    usesIt: 'verwendet',
-    notUsed: 'nicht verwendet',
-    level: (n) => `Stufe ${n}`,
-    tier: (n) => `Technik ${n}`,
-    range: (a, b) => (a === b ? `Technik ${a}` : `Techniken ${a}–${b}`),
-    adds: (added, earlier) => `Ergänzt ${added}.${earlier ? ` Verwendet auch ${earlier}.` : ''}`,
-    in: 'innen',
-    out: 'außen',
-    play: 'Dieses Rätsel spielen',
-    outOfDate: 'Das Beispiel stimmt nicht mehr mit dem Löser überein: ',
-    legend: ['Punkte und eine Zahl', 'Bekannte Linie', 'Bekanntes Kreuz', 'Neue Linie', 'Neues Kreuz', 'Innenfeld', 'Außenfeld',
-      'Neue Farbe', 'Hervorgehobener Bereich', 'Jenseits des Rands'],
-    chain: ['Angenommen, diese Kante ist eine Linie', 'an diesem Punkt erhält die andere Kante ein Kreuz', 'dieses Feld liegt daher wie sein Nachbar außen',
-      'die Kante zum Innenfeld ist also eine Linie', 'die 2 kann ihre übrige Kante daher nicht verwenden', '…', 'die erste Kante erhält daher ein Kreuz'],
-    chainNote: 'Schema. Die Annahme führt zu einem Widerspruch, also erhält die Kante ein Kreuz. Jeder Schritt betrifft eine einzelne Kante oder ein Feld und folgt aus einer Zahl, einem Punkt, einer Kante mit ihren beiden Nachbarfeldern oder der Schleife. Die Kette kann beliebig lang werden und Linien und Farben verbinden. Der Löser prüft alle Ketten auf dem Spielfeld gleichzeitig mit 2-SAT.',
-    trial: ['Techniken 1–9 kommen nicht weiter', 'Annahme: Diese Kante ist eine Linie', 'Techniken 1–9 anwenden', 'Widerspruch', 'Kante ankreuzen und weitermachen'],
-    trialNote: 'Schema. Reicht eine Annahme nicht aus, probiere darauf aufbauend weitere Annahmen und gehe bei Bedarf zurück (Backtracking). Rätsel dieser Stufe erfordern mindestens eine Annahme. Der Generator prüft auch, ob die Lösung eindeutig ist.',
   },
 };
 const T = STRINGS[LANG] || STRINGS.en;

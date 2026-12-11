@@ -1,7 +1,6 @@
 /* Shared by the game and the Difficulty page. */
 :root[data-theme="roma"] {
   --artwork: url("../img/roma.jpg");
-  --art-position: 49% 53%;
   --paper: 246 232 202;
   --panel: 255 247 230;
   --text: 48 39 27;
@@ -12,24 +11,7 @@
   --l3: #a47550;
   --l4: #815738;
   --l5: #623c28;
-}
 
-:root[data-theme="december"] {
-  --artwork: url("../img/december.jpg");
-  --art-position: 50% 40%;
-  --paper: 235 233 227;
-  --panel: 248 247 243;
-  --text: 34 36 36;
-  --secondary: 74 78 77;
-  --selection: 76 101 98;
-  --l1: #b1bcb9;
-  --l2: #909f9c;
-  --l3: #738683;
-  --l4: #516865;
-  --l5: #384946;
-}
-
-:root:is([data-theme="roma"], [data-theme="december"]) {
   --bg: rgb(var(--paper));
   --surface: rgb(var(--panel));
   --ink: rgb(var(--text));
@@ -49,31 +31,26 @@
   color-scheme: light;
 }
 
-:root:is([data-theme="roma"], [data-theme="december"]) body {
+:root[data-theme="roma"] body {
   isolation: isolate;
 }
 
-:root:is([data-theme="roma"], [data-theme="december"]) body::before {
+:root[data-theme="roma"] body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: auto auto 0 0;
+  width: 100%;
+  aspect-ratio: 1920 / 1422;
   z-index: -1;
   background:
     radial-gradient(ellipse at center, rgb(var(--paper) / 0.89) 18%, rgb(var(--paper) / 0.67)),
-    var(--artwork) var(--art-position) / cover no-repeat;
+    var(--artwork) center bottom / 100% auto no-repeat;
   pointer-events: none;
 }
 
-.art-source { display: none; }
-
-:root[data-theme="december"] .art-source {
-  display: block;
-  margin: 0;
-  padding: 0 16px 12px;
-  color: var(--muted);
-  text-align: center;
-  text-transform: none;
-  font-size: 11px;
+/* Fade the top edge where the print fits entirely below it. */
+@media (max-aspect-ratio: 1920/1422) {
+  :root[data-theme="roma"] body::before {
+    mask-image: linear-gradient(transparent, black 18%);
+  }
 }
-
-.art-source a { color: inherit; }

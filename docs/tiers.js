@@ -5,16 +5,16 @@
 // that level on. docs/difficulty.html shows the result; tools/check-tiers.mjs
 // runs the same check from Node.
 
-import { square, OUTSIDE } from '../js/engine/grids.js?v=6';
-import { Solver, LINE, CROSS, IN, OUT, UNKNOWN, EASY, MEDIUM } from '../js/engine/solver.js?v=6';
-import { generate } from '../js/engine/generator.js?v=6';
+import { square, OUTSIDE } from '../js/engine/grids.js?v=8';
+import { Solver, LINE, CROSS, IN, OUT, UNKNOWN, EASY, MEDIUM } from '../js/engine/solver.js?v=8';
+import { generate } from '../js/engine/generator.js?v=8';
 
 export const LEVELS = [
-  { level: 1, name: 'Very easy', ja: { name: '入門' }, it: { name: 'Facilissimo' }, de: { name: 'Sehr leicht' } },
-  { level: 2, name: 'Easy', ja: { name: '初級' }, it: { name: 'Facile' }, de: { name: 'Leicht' } },
-  { level: 3, name: 'Medium', ja: { name: '中級' }, it: { name: 'Medio' }, de: { name: 'Mittel' } },
-  { level: 4, name: 'Hard', ja: { name: '上級' }, it: { name: 'Difficile' }, de: { name: 'Schwer' } },
-  { level: 5, name: 'Very hard', ja: { name: '超上級' }, it: { name: 'Molto difficile' }, de: { name: 'Sehr schwer' } },
+  { level: 1, name: 'Very easy', ja: { name: '入門' }, it: { name: 'Facilissimo' } },
+  { level: 2, name: 'Easy', ja: { name: '初級' }, it: { name: 'Facile' } },
+  { level: 3, name: 'Medium', ja: { name: '中級' }, it: { name: 'Medio' } },
+  { level: 4, name: 'Hard', ja: { name: '上級' }, it: { name: 'Difficile' } },
+  { level: 5, name: 'Very hard', ja: { name: '超上級' }, it: { name: 'Molto difficile' } },
 ];
 
 // One entry per tier, in order. `code` names the solver method(s) behind it.
@@ -24,70 +24,60 @@ export const TIERS = [
     rule: 'A number that already has all its lines crosses its other sides. A number with exactly as many open sides as it still needs gets lines on all of them.',
     ja: { name: '数字で数える', rule: '必要な数の線がすでにある数字は、残りの辺が×になります。まだ必要な本数とちょうど同じだけ辺が空いている数字は、その辺がすべて線になります。' },
     it: { name: 'Contare le linee intorno a un numero', rule: 'Se un numero ha già tutte le linee richieste, segna con una × gli altri lati. Se i lati ancora liberi sono esattamente quanti ne servono, tracciali tutti.' },
-    de: { name: 'Linien an einer Zahl zählen', rule: 'Hat eine Zahl schon alle nötigen Linien, markiere die übrigen Kanten mit einem Kreuz. Sind genau so viele Kanten frei, wie Linien fehlen, zeichne auf allen eine Linie.' },
   },
   {
     n: 2, level: 1, name: 'Counting at a dot', code: '_count_dot',
     rule: 'The loop passes through a dot at most once, so a dot has 0 or 2 lines. Two lines: its other edges are crossed. One line and one open edge: the line goes on. No line and one open edge: that edge would be a dead end, so it is crossed.',
     ja: { name: '点で数える', rule: '輪はひとつの点を多くとも一度しか通らないので、点の線は0本か2本です。線が2本なら残りの辺は×。線が1本で空いた辺が1本なら、線はそこへ続きます。線がなく空いた辺が1本なら、そこは行き止まりになるので×です。' },
     it: { name: 'Contare le linee in un punto', rule: 'L’anello passa per un punto al massimo una volta, quindi in ogni punto arrivano 0 o 2 linee. Con due linee, gli altri lati vanno segnati con una ×. Con una linea e un lato libero, la linea prosegue su quel lato. Con zero linee e un solo lato libero, quel lato è un vicolo cieco e va segnato con una ×.' },
-    de: { name: 'Linien an einem Punkt zählen', rule: 'Die Schleife verläuft höchstens einmal durch jeden Punkt. Deshalb treffen dort 0 oder 2 Linien aufeinander. Bei zwei Linien erhalten alle anderen Kanten ein Kreuz. Bei einer Linie und einer freien Kante verläuft die Linie über diese Kante weiter. Ohne Linie führt die letzte freie Kante in eine Sackgasse und erhält ein Kreuz.' },
   },
   {
     n: 3, level: 2, name: 'Corner patterns', code: '_complete',
     rule: 'Still one number or one dot at a time, but they now share what each corner can be: both sides lines, neither, exactly one, or at least one. This finds the classic patterns: 3 or 1 or 2 in a corner, diagonal 3s, a line entering a 3, chains of 2s.',
     ja: { name: '角のパターン', rule: '数字ひとつ、点ひとつずつ見るのは同じですが、角ごとに分かったこと（両辺とも線、どちらも線でない、ちょうど1本、少なくとも1本）を数字と点の間で受け渡します。これで定番のパターンが見つかります：角の3・1・2、斜めの3、3に入る線、2の連なり。' },
     it: { name: 'Schemi agli angoli', rule: 'Si esamina sempre un numero o un punto alla volta, ma ora si scambiano informazioni sui due lati di ogni angolo. Le linee possono essere due, nessuna, esattamente una o almeno una. Così si riconoscono gli schemi classici, come un 3, un 1 o un 2 in un angolo, due 3 in diagonale, una linea che entra in un 3 e le catene di 2.' },
-    de: { name: 'Muster an Ecken', rule: 'Betrachte weiter jeweils eine Zahl oder einen Punkt und nutze dabei die Hinweise beider auf die zwei Kanten einer Ecke. Möglich sind zwei Linien, keine, genau eine oder mindestens eine. So erkennst du das Muster einer 3, 1 oder 2 in einer Ecke, zwei diagonale Dreien, eine Linie in Richtung einer 3 und Ketten von Zweien.' },
   },
   {
     n: 4, level: 2, name: 'No small early loops', code: '_no_premature_loops',
     rule: 'An edge that would close a loop of at most 12 edges is crossed, unless that loop would solve the whole puzzle. Longer loops mean tracking the loop across the board: that is tier 8.',
     ja: { name: '小さな輪を早く閉じない', rule: '12辺以下の輪を閉じてしまう辺は×です。ただし、その輪でパズル全体が解ける場合は別です。もっと長い輪は盤全体で輪を追う必要があり、テクニック8で扱います。' },
     it: { name: 'Evitare di chiudere presto un anello piccolo', rule: 'Segna con una × un lato che chiuderebbe un anello di al massimo 12 lati, a meno che quell’anello risolva il rompicapo. Per gli anelli più lunghi, la tecnica 8 segue l’anello su tutta la griglia.' },
-    de: { name: 'Kleine Schleifen offen halten', rule: 'Markiere eine Kante, die eine Schleife aus höchstens 12 Kanten schließen würde, mit einem Kreuz, außer wenn die Schleife das gesamte Rätsel löst. Für längere Schleifen verfolgt Technik 8 den Verlauf über das ganze Spielfeld.' },
   },
   {
     n: 5, level: 3, name: 'Inside and outside', code: '_shade_edge',
     rule: 'Cells are coloured inside or outside the loop. Beyond the border is outside. A line separates different colours, a cross joins equal colours, and two coloured neighbours decide the edge between them.',
     ja: { name: '内側と外側', rule: 'マスを輪の内側か外側かで色分けします。盤の外は外側です。線をはさむと色が変わり、×をはさむと同じ色です。色の分かった隣どうしのマスで、間の辺が決まります。' },
     it: { name: 'Dentro e fuori', rule: 'Colora le caselle a seconda che siano dentro o fuori dall’anello. Oltre il bordo si è all’esterno. Una linea separa colori diversi, mentre una × unisce colori uguali. Il colore di due caselle adiacenti determina il lato tra loro.' },
-    de: { name: 'Innen und außen', rule: 'Färbe die Felder danach ein, ob sie innerhalb oder außerhalb der Schleife liegen. Jenseits des Rands ist alles außen. Eine Linie trennt verschiedene Farben, ein Kreuz verbindet gleiche Farben. Kennst du die Farben zweier Nachbarfelder, ergibt sich daraus die Markierung ihrer gemeinsamen Kante.' },
   },
   {
     n: 6, level: 3, name: 'Numbers count colours', code: '_shade_face',
     rule: 'A number k has exactly k neighbours of the other colour (beyond the border counts as outside). If that is impossible with one colour, the number has the other one.',
     ja: { name: '数字が色を数える', rule: '数字kのマスには、色の違う隣のマスがちょうどk個あります（盤の外は外側として数えます）。一方の色ではそれが不可能なら、その数字のマスはもう一方の色です。' },
     it: { name: 'Contare i colori con i numeri', rule: 'Una casella con il numero k ha esattamente k vicini di colore diverso. Oltre il bordo si conta come esterno. Se un colore rende impossibile rispettare il numero, la casella ha l’altro colore.' },
-    de: { name: 'Farben mithilfe der Zahlen zählen', rule: 'Ein Feld mit der Zahl k hat genau k Nachbarn der anderen Farbe. Jenseits des Rands zählt alles als außen. Ist die Angabe mit einer Farbe unmöglich, hat das Feld die andere Farbe.' },
   },
   {
     n: 7, level: 4, name: 'Chains of implications', code: '_chains, _loop_clauses',
     rule: 'If-then steps taken from single numbers, dots and edges, and from the loop: two edges that together would close it too early cannot both be lines. They are followed for any number of steps, mixing lines and colours. An assumption that leads to its own opposite is false.',
     ja: { name: '推論の鎖', rule: 'ひとつの数字、ひとつの点、ひとつの辺から得られる「もしAならB」と、輪から得られるもの（いっしょに引くと輪を早く閉じてしまう2辺は、両方とも線にはなれない）を、何段でもつなげてたどります。線と色が混ざってもかまいません。仮定が自分自身の否定に行き着くなら、その仮定は誤りです。' },
     it: { name: 'Catene di implicazioni', rule: 'Collega deduzioni del tipo «se A, allora B» ricavate da numeri, punti, lati e dall’anello. Per esempio, due lati che insieme chiuderebbero troppo presto l’anello non possono essere entrambi linee. La catena può avere quanti passaggi servono e combinare linee e colori. Un’ipotesi che implica il proprio contrario è falsa.' },
-    de: { name: 'Folgerungsketten', rule: 'Verbinde Wenn-dann-Schritte, die sich aus Zahlen, Punkten, Kanten oder der Schleife ergeben. Zwei Kanten, die zusammen die Schleife zu früh schließen würden, können zum Beispiel nicht beide Linien sein. Die Kette kann beliebig viele Schritte über Linien und Farben verbinden. Eine Annahme, aus der ihr Gegenteil folgt, ist falsch.' },
   },
   {
     n: 8, level: 4, name: 'One single loop', code: '_loop_connectivity, _no_premature_loops',
     rule: 'The loop is one piece. No loop closes early, whatever its length. The loop never uses an edge it could only come back through (a dead end): such an edge is crossed. Areas cut off from the lines are crossed out.',
     ja: { name: 'ひとつながりの輪', rule: '輪はひとつながりです。長さにかかわらず、輪を早く閉じることはありません。入ると同じ辺からしか戻れない辺（行き止まり）は使えないので×です。線から切り離された範囲はすべて×になります。' },
     it: { name: 'Un solo anello', rule: 'L’anello è un unico percorso. Qualunque sia la sua lunghezza, deve chiudersi solo a rompicapo risolto. Un lato che porta a un vicolo cieco va segnato con una × perché l’anello potrebbe uscire solo ripercorrendolo. Segna con una × anche i lati delle zone isolate dalle linee.' },
-    de: { name: 'Eine einzige Schleife', rule: 'Die Schleife bildet einen zusammenhängenden Weg. Unabhängig von ihrer Länge darf sie sich erst schließen, wenn das Rätsel gelöst ist. Eine Kante, die in eine Sackgasse führt, erhält ein Kreuz, weil die Schleife nur auf derselben Kante zurückführen könnte. Markiere auch alle Kanten in Bereichen, die von den Linien abgeschnitten sind, mit einem Kreuz.' },
   },
   {
     n: 9, level: 4, name: 'Connected inside and outside', code: '_region_connectivity',
     rule: 'The inside is one region, and so is the outside, which touches the border. A cell that cannot reach its region gets the other colour. A cell that every connection must pass through belongs to the region.',
     ja: { name: 'つながった内側と外側', rule: '内側はひとつながりの領域で、外側も盤の外までつながるひとつの領域です。自分の領域に届かないマスは、もう一方の色になります。領域のつながりが必ず通るマスは、その領域に属します。' },
     it: { name: 'Interno ed esterno connessi', rule: 'L’interno è una zona connessa. Anche l’esterno è una zona connessa e raggiunge il bordo. Se una casella non può raggiungere la propria zona, ha l’altro colore. Una casella per cui passano tutti i collegamenti appartiene a quella zona.' },
-    de: { name: 'Zusammenhängende Innen- und Außenbereiche', rule: 'Das Innere bildet einen zusammenhängenden Bereich. Das Äußere ist ebenfalls zusammenhängend und reicht bis zum Rand. Ein Feld, das seinen Bereich nicht erreichen kann, erhält die andere Farbe. Ein Feld, durch das jede Verbindung führen muss, gehört zu diesem Bereich.' },
   },
   {
     n: 10, level: 5, name: 'Trial and error', code: 'search',
     rule: 'When tiers 1 to 9 are stuck: guess an edge and apply tiers 1 to 9. If that leads to a contradiction, the opposite is true. Repeat, backtracking as needed.',
     ja: { name: '試行錯誤', rule: 'テクニック1〜9で行き詰まったら、ある辺を仮定してテクニック1〜9を使います。矛盾が出れば、反対が正しいと分かります。必要に応じて戻りながら繰り返します（バックトラック）。' },
     it: { name: 'Tentativi ed errori', rule: 'Quando le tecniche da 1 a 9 si bloccano, fai un’ipotesi su un lato e applicale di nuovo. Se ottieni una contraddizione, è vero il contrario. Ripeti, tornando indietro quando serve.' },
-    de: { name: 'Versuch und Irrtum', rule: 'Wenn die Techniken 1 bis 9 nicht weiterführen, triff eine Annahme über eine Kante und wende die Techniken erneut an. Ergibt sich ein Widerspruch, gilt das Gegenteil der Annahme. Wiederhole dies und gehe bei Bedarf zurück.' },
   },
 ];
 
@@ -113,7 +103,6 @@ export const EXAMPLES = [
     caption: 'The 0 crosses its four sides. The 3 then has exactly three open sides left: all lines.',
     ja: { title: '3の隣の0', caption: '0は四辺すべてが×です。すると3には空いた辺がちょうど三つ残るので、すべて線です。' },
     it: { title: 'Uno 0 accanto a un 3', caption: 'Lo 0 ha una × su tutti e quattro i lati. Al 3 restano esattamente tre lati liberi, quindi sono tutti linee.' },
-    de: { title: 'Eine 0 neben einer 3', caption: 'Die vier Kanten der 0 erhalten ein Kreuz. An der 3 bleiben genau drei freie Kanten, die daher alle Linien sind.' },
   },
   {
     tier: 2, title: 'The line goes on', board: [5, 5], view: [1, 1, 4, 4],
@@ -122,7 +111,6 @@ export const EXAMPLES = [
     caption: 'A line reaches a dot whose only open edge leads down: the line continues there.',
     ja: { title: '線は続く', caption: '線が点に届き、空いている辺は下だけです。線はそこへ続きます。' },
     it: { title: 'La linea prosegue', caption: 'Una linea raggiunge un punto il cui unico lato libero va verso il basso. La linea prosegue su quel lato.' },
-    de: { title: 'Die Linie geht weiter', caption: 'Eine Linie erreicht einen Punkt, dessen einzige freie Kante nach unten führt. Dort verläuft die Linie weiter.' },
   },
   {
     tier: 2, title: 'Two lines at a dot', board: [5, 5], view: [1, 1, 4, 4],
@@ -131,7 +119,6 @@ export const EXAMPLES = [
     caption: 'The dot already has two lines, so its other two edges are crossed.',
     ja: { title: '点に線が2本', caption: 'この点にはすでに線が2本あるので、残りの2辺は×です。' },
     it: { title: 'Due linee in un punto', caption: 'In questo punto arrivano già due linee. Gli altri due lati vanno segnati con una ×.' },
-    de: { title: 'Zwei Linien an einem Punkt', caption: 'An diesem Punkt treffen sich schon zwei Linien. Die übrigen zwei Kanten erhalten daher ein Kreuz.' },
   },
   {
     tier: 2, title: 'Dead end', board: [5, 5], view: [0, 0, 3, 3],
@@ -140,7 +127,6 @@ export const EXAMPLES = [
     caption: 'The corner dot has two edges. One is crossed, so a line on the other would be a dead end.',
     ja: { title: '行き止まり', caption: '角の点には辺が2本しかありません。片方が×なので、もう片方に線を引くと行き止まりになります。' },
     it: { title: 'Vicolo cieco', caption: 'Dal punto all’angolo partono due lati. Uno ha una ×, quindi tracciare una linea sull’altro creerebbe un vicolo cieco.' },
-    de: { title: 'Sackgasse', caption: 'Der Eckpunkt hat zwei Kanten. Eine trägt ein Kreuz. Eine Linie auf der anderen würde daher in einer Sackgasse enden.' },
   },
   {
     tier: 3, title: '3 in a corner', board: [5, 5], view: [0, 0, 3, 3],
@@ -149,7 +135,6 @@ export const EXAMPLES = [
     caption: 'The 3 misses exactly one side. It cannot be a corner side: the corner dot would have one line.',
     ja: { title: '角の3', caption: '3はちょうど一辺だけ欠けます。それは角の辺ではありえません。角の点に線が1本だけになってしまうからです。' },
     it: { title: 'Un 3 in un angolo', caption: 'Il 3 lascia senza linea un solo lato. Non può essere uno dei lati dell’angolo, altrimenti in quel punto arriverebbe una sola linea.' },
-    de: { title: 'Eine 3 in einer Ecke', caption: 'An genau einer Kante der 3 fehlt eine Linie. Diese Kante kann nicht zum Eckpunkt führen, denn dort bliebe dann nur eine Linie.' },
   },
   {
     tier: 3, title: '1 in a corner', board: [5, 5], view: [0, 0, 3, 3],
@@ -158,7 +143,6 @@ export const EXAMPLES = [
     caption: 'The single line of the 1 cannot be a corner side, for the same reason.',
     ja: { title: '角の1', caption: '同じ理由で、1の1本の線は角の辺にはなれません。' },
     it: { title: 'Un 1 in un angolo', caption: 'Per lo stesso motivo, l’unica linea dell’1 non può essere su uno dei lati dell’angolo.' },
-    de: { title: 'Eine 1 in einer Ecke', caption: 'Aus demselben Grund kann die einzige Linie der 1 nicht über eine Kante zum Eckpunkt verlaufen.' },
   },
   {
     tier: 3, title: '2 in a corner', board: [5, 5], view: [0, 0, 3, 3],
@@ -167,7 +151,6 @@ export const EXAMPLES = [
     caption: 'Either the 2 takes both corner sides or neither. In both cases the loop runs along the border next to it.',
     ja: { title: '角の2', caption: '2は角の二辺を両方とるか、どちらもとらないかです。どちらの場合も、輪はその隣で盤の縁を通ります。' },
     it: { title: 'Un 2 in un angolo', caption: 'Il 2 usa entrambi i lati dell’angolo oppure nessuno dei due. In entrambi i casi, l’anello corre lungo il bordo della griglia accanto al 2.' },
-    de: { title: 'Eine 2 in einer Ecke', caption: 'Die 2 verwendet entweder beide Kanten am Eckpunkt oder keine davon. In beiden Fällen verläuft die Schleife neben der 2 am Rand entlang.' },
   },
   {
     tier: 3, title: 'Diagonal 3s', board: [6, 6], view: [1, 1, 5, 5],
@@ -176,7 +159,6 @@ export const EXAMPLES = [
     caption: 'The shared dot can hold only two lines, one for each 3. So each 3 has its two far sides.',
     ja: { title: '斜めの3', caption: '共有の点に入れる線は2本だけで、3ひとつにつき1本です。だからそれぞれの3は遠い側の二辺をとります。' },
     it: { title: 'Due 3 in diagonale', caption: 'Nel punto in comune arrivano solo due linee, una per ogni 3. Ciascun 3 ha quindi una linea sui due lati più lontani dal punto.' },
-    de: { title: 'Zwei Dreien in der Diagonale', caption: 'Am gemeinsamen Punkt sind nur zwei Linien möglich, eine für jede 3. Die beiden vom Punkt entfernten Kanten jeder 3 sind also Linien.' },
   },
   {
     tier: 3, title: 'A line entering a 3', board: [6, 6], view: [1, 2, 4, 5],
@@ -185,7 +167,6 @@ export const EXAMPLES = [
     caption: 'The line must turn into the 3, so it does not go left, and the two far sides of the 3 are lines.',
     ja: { title: '3に入る線', caption: '線は3の中へ曲がるしかないので、左へは行きません。そして3の遠い側の二辺は線です。' },
     it: { title: 'Una linea che entra in un 3', caption: 'La linea deve svoltare verso il 3, quindi non va a sinistra. Sui due lati più lontani del 3 ci sono linee.' },
-    de: { title: 'Eine Linie führt zur 3', caption: 'Die Linie muss zur 3 abbiegen. Sie verläuft daher nicht nach links, und die beiden weiter entfernten Kanten der 3 sind Linien.' },
   },
   {
     tier: 4, title: 'No early loop', board: [6, 6], view: [1, 1, 5, 5],
@@ -194,7 +175,6 @@ export const EXAMPLES = [
     caption: 'This edge would close a loop of 6 edges around the two cells (at most 12: small), while the 2 still needs lines.',
     ja: { title: '早く閉じない', caption: 'この辺は2マスを囲む6辺の輪を閉じてしまいます（12辺以下：小さな輪）。2にはまだ線が必要です。' },
     it: { title: 'Chiusura anticipata', caption: 'Questo lato chiuderebbe un piccolo anello di 6 lati intorno alle due caselle, mentre il 2 richiede ancora delle linee. Gli anelli di al massimo 12 lati sono considerati piccoli.' },
-    de: { title: 'Eine Schleife würde zu früh schließen', caption: 'Diese Kante würde eine kleine Schleife aus 6 Kanten um die beiden Felder schließen, obwohl an der 2 noch Linien fehlen.' },
   },
   {
     tier: 5, title: 'Following the colours', board: [5, 5], view: [0, 0, 3, 5],
@@ -203,7 +183,6 @@ export const EXAMPLES = [
     caption: 'From the border, crosses keep the colour and lines switch it. The two middle cells end up with different colours: a line between them.',
     ja: { title: '色をたどる', caption: '盤の縁から、×では色が変わらず、線では色が変わります。真ん中の2マスは色が違うので、間に線が入ります。' },
     it: { title: 'Seguire i colori', caption: 'Partendo dal bordo, mantieni il colore quando attraversi una × e cambialo quando attraversi una linea. Le due caselle centrali risultano di colori diversi, quindi tra loro passa una linea.' },
-    de: { title: 'Den Farben folgen', caption: 'Vom Rand aus bleibt die Farbe beim Überqueren eines Kreuzes gleich und wechselt beim Überqueren einer Linie. Die beiden mittleren Felder erhalten verschiedene Farben, also liegt eine Linie zwischen ihnen.' },
   },
   {
     tier: 5, title: 'In a real puzzle', puzzle: 'square 7 7 3 69', view: [0, 0, 7, 7], colours: 'edges',
@@ -211,7 +190,6 @@ export const EXAMPLES = [
     caption: 'A 7×7 Medium puzzle where Easy gets stuck; the tints are the colours tier 5 works out. Bottom right: the × on the border and the × next to it keep the 2 outside, and the 2 below it has a line on the border, so it is inside. The edge between the two 2s is a line.',
     ja: { title: '実際のパズル', caption: '初級のテクニックだけでは行き詰まる7×7の中級パズル。色はテクニック5で分かるものです。右下：盤の縁の×とその隣の×で2は外側、その下の2は盤の縁に線があるので内側。二つの2の間の辺は線です。' },
     it: { title: 'In un rompicapo reale', caption: 'In questo rompicapo 7×7 di livello medio, il livello facile si blocca. La tecnica 5 determina i colori mostrati. In basso a destra, la × sul bordo e quella accanto lasciano il 2 all’esterno. Il 2 sottostante è all’interno perché ha una linea sul bordo. Il lato tra i due 2 è una linea.' },
-    de: { title: 'In einem vollständigen Rätsel', caption: 'Bei diesem mittelschweren 7×7-Rätsel kommt die Stufe Leicht nicht weiter. Eingezeichnet sind die Farben, die Technik 5 ermittelt. Rechts unten halten die beiden Kreuze am Rand und daneben die 2 außen. Die 2 darunter hat eine Linie am Rand und liegt daher innen. Zwischen den beiden Zweien liegt eine Linie.' },
   },
   {
     tier: 6, title: 'A 1 between two inside cells', board: [5, 5], view: [0, 0, 4, 4],
@@ -220,7 +198,6 @@ export const EXAMPLES = [
     caption: 'Tier 5 colours the cells above and left of the 1: both inside. If the 1 were outside it would have two lines, so it is inside, and those two sides are crossed.',
     ja: { title: '内側にはさまれた1', caption: 'テクニック5で、1の上と左のマスはどちらも内側です。1が外側なら線が2本になるので、1は内側で、その二辺は×です。' },
     it: { title: 'Un 1 tra due caselle interne', caption: 'La tecnica 5 colora come interne le caselle sopra e a sinistra dell’1. Se l’1 fosse all’esterno, avrebbe due linee. Quindi è all’interno e quei due lati vanno segnati con una ×.' },
-    de: { title: 'Eine 1 zwischen zwei Innenfeldern', caption: 'Technik 5 färbt die Felder oberhalb und links der 1 ein. Beide liegen innen. Außen hätte die 1 zwei Linien. Sie liegt daher innen, und beide Kanten erhalten ein Kreuz.' },
   },
   {
     tier: 6, title: 'In a real puzzle', puzzle: 'square 7 7 3 96', view: [0, 0, 7, 7], colours: 'numbers',
@@ -228,7 +205,6 @@ export const EXAMPLES = [
     caption: 'A 7×7 Medium puzzle where Easy gets stuck. Colours spread from the left border down to the 1 in the sixth row, which is outside. The 1 below it, in the bottom row, has two outside neighbours: that cell and the border. If it were inside, both sides would be lines, so it is outside, and those two sides are crossed.',
     ja: { title: '実際のパズル', caption: '初級のテクニックだけでは行き詰まる7×7の中級パズル。色は左の縁から6行目の1まで広がり、その1は外側です。その下、最下段の1には外側の隣が二つあります：そのマスと盤の外。内側なら両方の辺が線になるので外側で、その二辺は×です。' },
     it: { title: 'In un rompicapo reale', caption: 'In questo rompicapo 7×7 di livello medio, il livello facile si blocca. Il colore si propaga dal bordo sinistro fino all’1 della sesta riga, che risulta esterno. L’1 sotto, nell’ultima riga, ha due vicini esterni: la casella appena vista e l’area oltre il bordo. Se fosse interno, avrebbe due linee. Quindi è esterno e quei due lati vanno segnati con una ×.' },
-    de: { title: 'In einem vollständigen Rätsel', caption: 'Bei diesem mittelschweren 7×7-Rätsel kommt die Stufe Leicht nicht weiter. Die Farben breiten sich vom linken Rand bis zur 1 in der sechsten Zeile aus, die außen liegt. Die 1 darunter in der letzten Zeile hat zwei Außennachbarn, dieses Feld und den Rand. Läge sie innen, wären beide Kanten Linien. Sie liegt also außen, und beide Kanten erhalten ein Kreuz.' },
   },
   {
     tier: 7, title: 'Closing the loop with two edges', board: [5, 5], view: [0, 0, 5, 5],
@@ -237,7 +213,6 @@ export const EXAMPLES = [
     caption: 'The top dot between the two ends of the path has only two open edges, so they are both lines or both crossed. Both lines would close a small loop and leave out the line below. So both are crossed: a two-step chain that uses the loop.',
     ja: { title: '2辺で閉じる輪', caption: '道の両端の間にある上の点には空いた辺が2本しかないので、両方とも線か、両方とも×です。両方とも線なら小さな輪が閉じ、下の線が取り残されます。だから両方とも×です。輪を使った2段の鎖です。' },
     it: { title: 'Chiudere l’anello con due lati', caption: 'Il punto superiore tra le due estremità ha solo due lati liberi. O sono entrambi linee o entrambi ×. Con due linee si chiuderebbe un piccolo anello, lasciando fuori la linea in basso. Quindi sono entrambi ×. È una catena di due passaggi che usa l’anello.' },
-    de: { title: 'Die Schleife mit zwei Kanten schließen', caption: 'Der obere Punkt zwischen den Wegenden hat nur zwei freie Kanten. Beide müssen also Linien oder Kreuze sein. Zwei Linien würden eine kleine Schleife schließen und die Linie unten ausschließen. Beide erhalten daher ein Kreuz. Diese Kette aus zwei Schritten nutzt die Schleife.' },
   },
   {
     tier: 8, title: 'A long loop', board: [7, 8], view: [0, 0, 7, 8],
@@ -247,7 +222,6 @@ export const EXAMPLES = [
     caption: 'This edge would close a loop of 14 edges, longer than the 12 that Easy and Medium look at. It would leave out the line at the bottom right, so it is crossed.',
     ja: { title: '長い輪', caption: 'この辺は14辺の輪を閉じます。初級と中級が見る12辺より長い輪です。右下の線が取り残されるので×です。' },
     it: { title: 'Un anello lungo', caption: 'Questo lato chiuderebbe un anello di 14 lati. I livelli facile e medio si fermano a 12. La linea in basso a destra resterebbe esclusa, quindi il lato va segnato con una ×.' },
-    de: { title: 'Eine lange Schleife', caption: 'Diese Kante würde eine Schleife aus 14 Kanten schließen. Die Stufen Leicht und Mittel betrachten nur Schleifen aus bis zu 12 Kanten. Da die Linie rechts unten dann außen vor bliebe, erhält die Kante ein Kreuz.' },
   },
   {
     tier: 8, title: 'A dead-end area', board: [6, 6], view: [1, 1, 5, 5],
@@ -257,7 +231,6 @@ export const EXAMPLES = [
     caption: 'The loop could enter the dashed area only through the open edge at the top, and could not come back out. That edge is crossed, and then everything in the area, cut off from the line below.',
     ja: { title: '行き止まりの範囲', caption: '輪は点線の範囲に上の空いた辺からしか入れず、出てこられません。その辺は×で、下の線から切り離された範囲の中もすべて×になります。' },
     it: { title: 'Una zona senza uscita', caption: 'L’anello potrebbe entrare nella zona tratteggiata solo dal lato libero in alto, senza poter uscire. Quel lato va segnato con una ×. Anche tutti i lati della zona, ormai isolata dalla linea in basso, vanno segnati con una ×.' },
-    de: { title: 'Ein Bereich ohne Ausweg', caption: 'Die Schleife könnte den gestrichelten Bereich nur über die freie Kante oben betreten und ihn nicht wieder verlassen. Diese Kante erhält ein Kreuz, ebenso alle Kanten im Bereich, der nun von der Linie unten abgeschnitten ist.' },
   },
   {
     tier: 9, title: 'The way out', board: [6, 6], view: [1, 1, 5, 5],
@@ -267,7 +240,6 @@ export const EXAMPLES = [
     caption: 'The outside cell (top left of the dashed square) must connect to the rest of the outside, which reaches the border. Inside cells close the square on every side except around its bottom-right cell, so every way out passes through that cell: it is outside too.',
     ja: { title: '出口', caption: '外側のマス（点線の正方形の左上）は、盤の縁まで続く外側の残りとつながらなければなりません。内側のマスが正方形を囲み、開いているのは右下のマスのまわりだけです。どの道もそのマスを通るので、そこも外側です。' },
     it: { title: 'La via d’uscita', caption: 'La casella esterna in alto a sinistra nel quadrato tratteggiato deve collegarsi al resto dell’esterno, che raggiunge il bordo. Le caselle interne circondano il quadrato tranne intorno alla casella in basso a destra. Ogni via d’uscita passa da quella casella, che quindi è esterna.' },
-    de: { title: 'Der Weg nach draußen', caption: 'Das Außenfeld links oben im gestrichelten Quadrat muss mit dem übrigen Außenbereich verbunden sein, der bis zum Rand reicht. Innenfelder umschließen das Quadrat bis auf das Feld rechts unten. Jeder Weg hinaus führt über dieses Feld, das daher ebenfalls außen liegt.' },
   },
   {
     tier: 9, title: 'Real puzzle: cut off', puzzle: 'square 7 7 4 193', from: 3, view: [0, 0, 7, 7],
@@ -275,7 +247,6 @@ export const EXAMPLES = [
     caption: 'A 7×7 Hard puzzle where Medium gets stuck; the tints are the colours known so far. The outlined corner cell has an outside cell on its left, a line below it and the border around it. If it were inside, it would be a piece of the inside cut off from the rest, so it is outside.',
     ja: { title: '実際のパズル：孤立', caption: '中級のテクニックだけでは行き詰まる7×7の上級パズル。色はここまでに分かったものです。枠のついた角のマスは、左が外側のマス、下が線、残りは盤の縁です。内側なら残りの内側から切り離されてしまうので、外側です。' },
     it: { title: 'Rompicapo reale con una casella isolata', caption: 'In questo rompicapo difficile 7×7, il livello medio si blocca. Sono mostrati i colori già noti. La casella evidenziata nell’angolo ha a sinistra una casella esterna, sotto una linea e sugli altri lati il bordo. Se fosse interna, sarebbe separata dal resto dell’interno. Quindi è esterna.' },
-    de: { title: 'Ein abgeschnittenes Feld im vollständigen Rätsel', caption: 'Bei diesem schweren 7×7-Rätsel kommt die Stufe Mittel nicht weiter. Eingezeichnet sind die bereits bekannten Farben. Das umrandete Eckfeld grenzt links an ein Außenfeld, unten an eine Linie und an den beiden anderen Seiten an den Rand. Läge es innen, wäre es vom übrigen Innenbereich getrennt. Es liegt daher außen.' },
   },
   {
     tier: 9, title: 'Real puzzle: the only way through', puzzle: 'square 7 7 4 66', from: 3, view: [0, 0, 7, 7],
@@ -283,7 +254,6 @@ export const EXAMPLES = [
     caption: 'A 7×7 Hard puzzle where Medium gets stuck. The 3 at the bottom is inside. On its left is a line; on its right, a cell closed off by a line and an outside cell (dashed: a dead end). So the only way to the rest of the inside is up, through the 1: the 1 is inside, and the edge between them is crossed.',
     ja: { title: '実際のパズル：唯一の通り道', caption: '中級のテクニックだけでは行き詰まる7×7の上級パズル。最下段の3は内側です。左は線、右のマスは線と外側のマスで閉じた行き止まりです（点線）。内側の残りへ行くには上の1を通るしかないので、1は内側で、間の辺は×です。' },
     it: { title: 'L’unico passaggio in un rompicapo reale', caption: 'In questo rompicapo difficile 7×7, il livello medio si blocca. Il 3 in basso è interno. A sinistra ha una linea. A destra, la casella tratteggiata è un vicolo cieco, chiuso da una linea e da una casella esterna. L’unico passaggio verso il resto dell’interno sale attraverso l’1. L’1 è quindi interno e il lato tra i due va segnato con una ×.' },
-    de: { title: 'Der einzige Durchgang im vollständigen Rätsel', caption: 'Bei diesem schweren 7×7-Rätsel kommt die Stufe Mittel nicht weiter. Die 3 unten liegt innen. Links liegt eine Linie. Rechts bildet das gestrichelte Feld eine Sackgasse, die eine Linie und ein Außenfeld abschließen. Der einzige Weg zum übrigen Innenbereich führt nach oben über die 1. Die 1 liegt daher innen, und die gemeinsame Kante erhält ein Kreuz.' },
   },
 ];
 

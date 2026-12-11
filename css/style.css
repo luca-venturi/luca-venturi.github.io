@@ -161,7 +161,11 @@ button { font: inherit; color: inherit; letter-spacing: inherit; text-transform:
   right: 0;
   top: calc(100% + 8px);
   z-index: 20;
-  width: min(320px, calc(100vw - 32px));
+  width: min(270px, calc(100vw - 32px));
+  max-height: calc(100vh - 78px);
+  max-height: calc(100dvh - 78px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -206,7 +210,6 @@ button { font: inherit; color: inherit; letter-spacing: inherit; text-transform:
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
@@ -214,16 +217,19 @@ button { font: inherit; color: inherit; letter-spacing: inherit; text-transform:
 }
 
 .segmented button {
-  min-height: 36px;
+  min-height: 40px;
   border: 0;
   border-radius: 9px;
-  padding: 5px 6px;
+  padding: 8px 10px;
   background: transparent;
-  font-size: 13px;
-  line-height: 1.15;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.25;
   cursor: pointer;
   color: var(--muted);
 }
+
+.segmented button:hover { background: var(--hover); }
 
 .segmented button[aria-checked="true"] {
   background: var(--surface);
