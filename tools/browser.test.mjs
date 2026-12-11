@@ -13,7 +13,6 @@ const contentTypes = {
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
 };
 const oldShapeModules = new Set(['js/daily.js', 'js/i18n.js', 'js/engine/grids.js']);
 const oldImporters = new Set([
@@ -104,7 +103,7 @@ test('Cairo Daily and Practice open after an upgrade on the GitHub Pages project
   assert.deepEqual(errors, []);
 });
 
-test('themes localize the game and Difficulty page and survive navigation', { timeout: 45_000 }, async (t) => {
+test('replacement themes localize the game and Difficulty page and survive navigation', { timeout: 45_000 }, async (t) => {
   const site = await serveProject(t);
   const browser = await chromium.launch({ executablePath: process.env.SLITHERLINK_TEST_CHROMIUM });
   t.after(() => browser.close());
@@ -116,29 +115,67 @@ test('themes localize the game and Difficulty page and survive navigation', { ti
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(site);
 
-  for (const [name, lang, newGame] of [
-    ['Piazza', 'it', 'Nuova partita'],
-    ['Memory', 'es', 'Nueva partida'],
-    ['Day and night', 'nl', 'Nieuwe puzzel'],
-  ]) {
-    await page.locator('#menu-button').click();
+  const themes = [
+    ['Roma', 'roma', 'piazza', 'it', 'Nuova partita', 'roma.jpg'],
+    ['December', 'december', 'day-night', 'de', 'Neues Spiel', 'december.jpg'],
+  ];
+  const menu = page.locator('#menu-button');
+  const light = page.locator('[data-theme-choice="light"]');
+  for (const [name, id, oldId, lang, newGame, image] of themes) {
+    await page.evaluate((theme) => {
+      const prefs = JSON.parse(localStorage.getItem('slitherlink:prefs') || '{}');
+      localStorage.setItem('slitherlink:prefs', JSON.stringify({ ...prefs, theme }));
+    }, oldId);
+    await page.reload();
+    await page.locator('#new-game').filter({ hasText: newGame }).waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), id);
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+
+    await menu.click();
     const choice = page.getByRole('menuitemradio', { name, exact: true });
     const bounds = await choice.boundingBox();
     assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320);
-    await choice.click();
     assert.equal(await choice.getAttribute('aria-checked'), 'true');
-    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    await light.click();
+    await choice.click();
     assert.equal(await page.locator('#new-game').textContent(), newGame);
+    assert.ok(await page.evaluate(async (expected) => {
+      const background = getComputedStyle(document.body, '::before').backgroundImage;
+      const url = new URL('img/' + expected, location.href).href;
+      if (!background.includes(url)) return false;
+      const artwork = new Image();
+      artwork.src = url;
+      await artwork.decode();
+      return artwork.naturalWidth > 0;
+    }, image));
+
     await page.locator('a[data-i18n="menu.difficulty"]').click();
     await page.locator('#stairs .stairs-row').first().waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
-    assert.ok(await page.locator('h1').textContent() !== 'Difficulty tiers');
+    assert.notEqual(await page.locator('h1').textContent(), 'Difficulty tiers');
+    assert.ok(await page.evaluate((expected) => {
+      const background = getComputedStyle(document.body, '::before').backgroundImage;
+      return background.includes('/img/' + expected);
+    }, image));
+    if (id === 'december') {
+      const credit = page.getByRole('link', { name: 'Pictureboxblue' });
+      assert.ok(await credit.isVisible());
+      assert.match(await credit.getAttribute('href'), /^https:\/\/www\.pictureboxblue\.com\//);
+    }
     await page.locator('.back').click();
     await page.locator('#new-game').filter({ hasText: newGame }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
   }
 
+  await page.evaluate(() => {
+    localStorage.setItem('slitherlink:prefs', JSON.stringify({ theme: 'memory' }));
+  });
+  await page.reload();
+  await page.locator('#new-game').filter({ hasText: 'New game' }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await page.locator('#menu-button').click();
+  assert.equal(await page.getByRole('menuitemradio').count(), 5);
   await page.locator('[data-theme-choice="light"]').click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.locator('#new-game').textContent(), 'New game');

@@ -11,13 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400;500&display=swap">
   <link rel="stylesheet" href="css/style.css?v=4">
-  <link rel="stylesheet" href="css/art-themes.css?v=5">
+  <link rel="stylesheet" href="css/art-themes.css?v=6">
   <script>
     // Apply the saved theme before the first paint (no flash of the wrong colours).
     // Hide the English markup until js/app.js translates it (at most 2 s).
     try {
-      var languages = { light: 'en', dark: 'en', kanagawa: 'ja', piazza: 'it', memory: 'es', 'day-night': 'nl' };
+      var languages = { light: 'en', dark: 'en', kanagawa: 'ja', roma: 'it', december: 'de' };
       var t = JSON.parse(localStorage.getItem('slitherlink:prefs') || '{}').theme;
+      var previousThemes = { piazza: 'roma', 'day-night': 'december' };
+      if (Object.prototype.hasOwnProperty.call(previousThemes, t)) t = previousThemes[t];
       if (!Object.prototype.hasOwnProperty.call(languages, t)) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
       document.documentElement.lang = languages[t];
@@ -35,7 +37,7 @@
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
   <!-- Keep this version in sync with the module imports and worker URL in js/. -->
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </head>
 <body>
   <header class="topbar">
@@ -55,9 +57,8 @@
             <button role="menuitemradio" data-theme-choice="light" data-lang="en" aria-checked="false" data-i18n="theme.light">Light</button>
             <button role="menuitemradio" data-theme-choice="dark" data-lang="en" aria-checked="false" data-i18n="theme.dark">Dark</button>
             <button role="menuitemradio" data-theme-choice="kanagawa" data-lang="ja" aria-checked="false" data-i18n="theme.kanagawa">Kanagawa</button>
-            <button role="menuitemradio" data-theme-choice="piazza" data-lang="it" aria-checked="false" data-i18n="theme.piazza">Piazza</button>
-            <button role="menuitemradio" data-theme-choice="memory" data-lang="es" aria-checked="false" data-i18n="theme.memory">Memory</button>
-            <button role="menuitemradio" data-theme-choice="day-night" data-lang="nl" aria-checked="false" data-i18n="theme.day-night">Day and night</button>
+            <button role="menuitemradio" data-theme-choice="roma" data-lang="it" aria-checked="false" data-i18n="theme.roma">Roma</button>
+            <button role="menuitemradio" data-theme-choice="december" data-lang="de" aria-checked="false" data-i18n="theme.december">December</button>
           </div>
         </div>
       </div>
@@ -95,6 +96,7 @@
     <button class="btn" id="reset" data-i18n="btn.reset">Reset</button>
     <button class="btn primary" id="new-game" data-i18n="btn.new">New game</button>
   </footer>
+  <p class="art-source"><a href="https://www.pictureboxblue.com/koloman-mosers-art-nouveau-patterns/">Pictureboxblue</a></p>
 
   <div class="overlay" id="new-game-panel" role="dialog" aria-modal="true" aria-labelledby="new-title" hidden>
     <div class="card">

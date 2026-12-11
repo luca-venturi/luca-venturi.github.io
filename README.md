@@ -57,7 +57,7 @@ repository root). The empty `.nojekyll` file tells GitHub Pages to serve files a
   selected edge in view).
 * The top-right menu opens the Rules, Commands, Difficulty page, and theme
   picker. Light and Dark use English. The artwork themes change the page language
-  to Japanese (Kanagawa), Italian (Piazza), Spanish (Memory), or Dutch (Day and night).
+  to Japanese (Kanagawa), Italian (Roma), or German (December).
 * Progress (today's dailies and the practice game, kept separately), settings,
   theme and the stock of ready puzzles are kept in the browser (localStorage).
 
@@ -68,7 +68,7 @@ index.html, css/style.css     the page (themes are CSS custom properties)
 css/art-themes.css            artwork backgrounds and palettes shared with the Difficulty page
 js/app.js                     page controller: buttons, menu, overlays, daily/practice, storage, links
 js/daily.js                   daily seeds, and which puzzles the stock keeps ready (no page code)
-js/i18n.js                    game text in English, Japanese, Italian, Spanish, and Dutch
+js/i18n.js                    game text in English, Japanese, Italian, and German
 docs/difficulty.html          the difficulty tiers, with examples checked by the solver
 img/                          background artwork
 favicon.svg                   tab icon: 輪 (wa, "ring, loop"), outlined from Noto Sans CJK JP Bold
@@ -152,14 +152,14 @@ puzzles.
 
 The browser code is tested too, without a browser: `tools/web.test.mjs` (run by
 `python/tests/test_web.py`) checks the daily seeds, the stock targets, the puzzle
-stock with fake workers, and that every interface string exists in all five languages.
+stock with fake workers, and that every interface string exists in all four languages.
 A fingerprint test fails when the generator's output changes, as a reminder to bump
 `STORE_VERSION`.
 
 To run the web tests and the Chromium regression test, install the test
 dependencies with `npm ci`, run `npx playwright install chromium`, then run
 `npm test`. The browser tests start Cairo games with pre-Cairo scripts available
-at their old URLs and check that the artwork and language apply across both pages.
+at their old URLs and check that themes and languages apply across both pages.
 
 When publishing changes to the game scripts, bump the `?v=` value on the app
 script in `index.html`, its module imports and worker URL in `js/`, and the
@@ -183,6 +183,13 @@ everything ready. **When the generator changes, bump `STORE_VERSION` in
 - **Kanagawa** uses Katsushika Hokusai’s *Under the Wave off Kanagawa*, about
   1830–32, from *Thirty-six Views of Mount Fuji*. The Metropolitan Museum of Art
   scan is from the H. O. Havemeyer Collection, object 45434 (Open Access, CC0).
+- **Roma** uses Giovanni Battista Piranesi’s *Parte di ampio magnifico Porto
+  all’uso degli antichi Romani*, ca. 1749–50. The Metropolitan Museum of Art,
+  object 338737 (Open Access, CC0).
+  [The Met collection](https://www.metmuseum.org/art/collection/search/338737)
+- **December** uses Koloman Moser’s *December Wall Decoration* (1901), plate 27
+  from *Die Quelle*. The reproduction is from Pictureboxblue.
+  [Source and artwork](https://www.pictureboxblue.com/koloman-mosers-art-nouveau-patterns/)
 
 Cormorant Garamond, Jost, Shippori Mincho and Zen Kaku Gothic New are from Google
 Fonts (SIL Open Font License).

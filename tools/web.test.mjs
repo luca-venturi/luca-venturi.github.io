@@ -215,7 +215,7 @@ test('the stock is kept in localStorage', async () => {
 
 test('every page text exists in every supported language', () => {
   const keys = Object.keys(STRINGS.en).sort();
-  assert.deepEqual(Object.keys(STRINGS).sort(), ['en', 'es', 'it', 'ja', 'nl']);
+  assert.deepEqual(Object.keys(STRINGS).sort(), ['de', 'en', 'it', 'ja']);
   for (const [lang, strings] of Object.entries(STRINGS)) {
     assert.deepEqual(Object.keys(strings).sort(), keys, lang);
   }

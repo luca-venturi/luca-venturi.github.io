@@ -5,13 +5,13 @@
 // for everyone on the same day) and practice ones (random, made on the fly). Opening the site shows today's 10 x 10 Medium daily; a reload (or
 // coming back from the Difficulty page) shows the game being played, with its
 // progress. Each kind keeps its own saved progress.
-import { PREBUILT } from './puzzles.js?v=4';
-import { Game, LINE, CROSS, EMPTY } from './game.js?v=4';
-import { setLanguage, t, language } from './i18n.js?v=4';
-import { BoardView, extent } from './board.js?v=4';
-import { makeGrid } from './engine/grids.js?v=4';
-import { PuzzleStock } from './generator-client.js?v=4';
-import { SIZES, SHAPES, today, dailySeed, dailyKey, dailyFromMark, stockTargets } from './daily.js?v=4';
+import { PREBUILT } from './puzzles.js?v=6';
+import { Game, LINE, CROSS, EMPTY } from './game.js?v=6';
+import { setLanguage, t, language } from './i18n.js?v=6';
+import { BoardView, extent } from './board.js?v=6';
+import { makeGrid } from './engine/grids.js?v=6';
+import { PuzzleStock } from './generator-client.js?v=6';
+import { SIZES, SHAPES, today, dailySeed, dailyKey, dailyFromMark, stockTargets } from './daily.js?v=6';
 
 const PRACTICE_KEY = 'slitherlink:game'; // the practice game (named before dailies existed)
 const DAILY_KEY = 'slitherlink:daily'; // today's daily games, by shape, size and level

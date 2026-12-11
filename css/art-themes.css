@@ -1,7 +1,7 @@
 /* Shared by the game and the Difficulty page. */
-:root[data-theme="piazza"] {
-  --artwork: none;
-  --art-position: 50% 50%;
+:root[data-theme="roma"] {
+  --artwork: url("../img/roma.jpg");
+  --art-position: 49% 53%;
   --paper: 246 232 202;
   --panel: 255 247 230;
   --text: 48 39 27;
@@ -14,23 +14,8 @@
   --l5: #623c28;
 }
 
-:root[data-theme="memory"] {
-  --artwork: none;
-  --art-position: 47% 56%;
-  --paper: 239 230 208;
-  --panel: 250 245 233;
-  --text: 38 42 50;
-  --secondary: 76 81 88;
-  --selection: 48 93 120;
-  --l1: #a6bbc5;
-  --l2: #83a3b4;
-  --l3: #648397;
-  --l4: #47697f;
-  --l5: #2d4e63;
-}
-
-:root[data-theme="day-night"] {
-  --artwork: none;
+:root[data-theme="december"] {
+  --artwork: url("../img/december.jpg");
   --art-position: 50% 40%;
   --paper: 235 233 227;
   --panel: 248 247 243;
@@ -44,7 +29,7 @@
   --l5: #384946;
 }
 
-:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) {
+:root:is([data-theme="roma"], [data-theme="december"]) {
   --bg: rgb(var(--paper));
   --surface: rgb(var(--panel));
   --ink: rgb(var(--text));
@@ -64,11 +49,11 @@
   color-scheme: light;
 }
 
-:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) body {
+:root:is([data-theme="roma"], [data-theme="december"]) body {
   isolation: isolate;
 }
 
-:root:is([data-theme="piazza"], [data-theme="memory"], [data-theme="day-night"]) body::before {
+:root:is([data-theme="roma"], [data-theme="december"]) body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -78,3 +63,17 @@
     var(--artwork) var(--art-position) / cover no-repeat;
   pointer-events: none;
 }
+
+.art-source { display: none; }
+
+:root[data-theme="december"] .art-source {
+  display: block;
+  margin: 0;
+  padding: 0 16px 12px;
+  color: var(--muted);
+  text-align: center;
+  text-transform: none;
+  font-size: 11px;
+}
+
+.art-source a { color: inherit; }
