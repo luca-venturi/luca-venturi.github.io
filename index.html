@@ -31,7 +31,8 @@
       }
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <script type="module" src="js/app.js"></script>
+  <!-- Keep this version in sync with the module imports and worker URL in js/. -->
+  <script type="module" src="js/app.js?v=3"></script>
 </head>
 <body>
   <header class="topbar">
@@ -126,7 +127,7 @@
         <div class="choices" role="radiogroup" aria-labelledby="shape-label" id="shape-choices">
           <button role="radio" data-kind="square" data-i18n="shape.square">Squares</button>
           <button role="radio" data-kind="hex" data-i18n="shape.hex">Hexagons</button>
-          <button role="radio" data-kind="cairo" data-i18n="shape.cairo">Cairo</button>
+          <button role="radio" data-kind="cairo" data-i18n="cairo">cairo</button>
         </div>
       </div>
       <div class="row end">

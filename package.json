@@ -1,6 +1,13 @@
 {
   "name": "slitherlink-website",
   "private": true,
-  "description": "Static Slitherlink website. No build step: package.json only tells Node that js/ uses ES modules (for tools/engine-cli.mjs).",
-  "type": "module"
+  "description": "Static Slitherlink website with no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tools/web.test.mjs tools/browser.test.mjs",
+    "test:browser": "node --test tools/browser.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
 }

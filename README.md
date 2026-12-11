@@ -153,8 +153,16 @@ The browser code is tested too, without a browser: `tools/web.test.mjs` (run by
 `python/tests/test_web.py`) checks the daily seeds, the stock targets, the puzzle
 stock with fake workers, and that every page text exists in English and Japanese.
 A fingerprint test fails when the generator's output changes, as a reminder to bump
-`STORE_VERSION`. The page itself (opening, reloads, panel, layout) is checked by
-hand in a browser.
+`STORE_VERSION`.
+
+To run the web tests and the Chromium regression test, install the test
+dependencies with `npm ci`, run `npx playwright install chromium`, then run
+`npm test`. The browser test starts Cairo games from the shape picker with
+pre-Cairo scripts available at their old URLs.
+
+When publishing changes to the game scripts, bump the `?v=` value on the app
+script in `index.html` and its module imports and worker URL in `js/` together.
+This keeps GitHub Pages caches from mixing releases.
 
 Most boards generate in under a second. The largest boards on Hard and Very
 hard can take several seconds. To let players start a new game immediately, the
