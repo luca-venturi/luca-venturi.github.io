@@ -183,15 +183,6 @@ everything ready. **When the generator changes, bump `STORE_VERSION` in
 - **Kanagawa** uses Katsushika Hokusai’s *Under the Wave off Kanagawa*, about
   1830–32, from *Thirty-six Views of Mount Fuji*. The Metropolitan Museum of Art
   scan is from the H. O. Havemeyer Collection, object 45434 (Open Access, CC0).
-- **Piazza** uses Giorgio de Chirico’s *Piazza d’Italia*, dated 1913 by Artchive.
-  [Artwork reproduction](https://www.artchive.com/artwork/piazza-d-italia-giorgio-de-chirico-1913-paris-france/)
-- **Memory** uses Salvador Dalí’s *The Persistence of Memory* (1931). MoMA credits
-  © Salvador Dalí, Gala-Salvador Dalí Foundation / Artists Rights Society (ARS),
-  New York. [MoMA collection](https://www.moma.org/collection/works/79018)
-- **Day and night** uses M. C. Escher’s *Day and Night* (1938), © The M. C. Escher
-  Company, Baarn, Holland. [Escher in The Palace](https://www.escherinhetpaleis.nl/en/about-escher/masterpieces/day-and-night)
-
-The Piazza, Memory, and Day and night artwork is displayed with permission.
 
 Cormorant Garamond, Jost, Shippori Mincho and Zen Kaku Gothic New are from Google
 Fonts (SIL Open Font License).

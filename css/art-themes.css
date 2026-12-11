@@ -1,6 +1,6 @@
 /* Shared by the game and the Difficulty page. */
 :root[data-theme="piazza"] {
-  --artwork: url("../img/piazza.jpg");
+  --artwork: none;
   --art-position: 50% 50%;
   --paper: 246 232 202;
   --panel: 255 247 230;
@@ -15,7 +15,7 @@
 }
 
 :root[data-theme="memory"] {
-  --artwork: url("../img/memory.jpg");
+  --artwork: none;
   --art-position: 47% 56%;
   --paper: 239 230 208;
   --panel: 250 245 233;
@@ -30,7 +30,7 @@
 }
 
 :root[data-theme="day-night"] {
-  --artwork: url("../img/day-and-night.webp");
+  --artwork: none;
   --art-position: 50% 40%;
   --paper: 235 233 227;
   --panel: 248 247 243;

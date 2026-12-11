@@ -104,7 +104,7 @@ test('Cairo Daily and Practice open after an upgrade on the GitHub Pages project
   assert.deepEqual(errors, []);
 });
 
-test('art themes localize the game and Difficulty page and survive navigation', { timeout: 45_000 }, async (t) => {
+test('themes localize the game and Difficulty page and survive navigation', { timeout: 45_000 }, async (t) => {
   const site = await serveProject(t);
   const browser = await chromium.launch({ executablePath: process.env.SLITHERLINK_TEST_CHROMIUM });
   t.after(() => browser.close());
@@ -116,10 +116,10 @@ test('art themes localize the game and Difficulty page and survive navigation', 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(site);
 
-  for (const [name, lang, newGame, image] of [
-    ['Piazza', 'it', 'Nuova partita', 'piazza.jpg'],
-    ['Memory', 'es', 'Nueva partida', 'memory.jpg'],
-    ['Day and night', 'nl', 'Nieuwe puzzel', 'day-and-night.webp'],
+  for (const [name, lang, newGame] of [
+    ['Piazza', 'it', 'Nuova partita'],
+    ['Memory', 'es', 'Nueva partida'],
+    ['Day and night', 'nl', 'Nieuwe puzzel'],
   ]) {
     await page.locator('#menu-button').click();
     const choice = page.getByRole('menuitemradio', { name, exact: true });
@@ -129,22 +129,10 @@ test('art themes localize the game and Difficulty page and survive navigation', 
     assert.equal(await choice.getAttribute('aria-checked'), 'true');
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     assert.equal(await page.locator('#new-game').textContent(), newGame);
-    assert.ok(await page.evaluate(async (expected) => {
-      const url = new URL(`img/${expected}`, location.href).href;
-      const background = getComputedStyle(document.body, '::before').backgroundImage;
-      if (!background.includes(url)) return false;
-      const artwork = new Image();
-      artwork.src = url;
-      await artwork.decode();
-      return artwork.naturalWidth > 0;
-    }, image));
-
     await page.locator('a[data-i18n="menu.difficulty"]').click();
     await page.locator('#stairs .stairs-row').first().waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     assert.ok(await page.locator('h1').textContent() !== 'Difficulty tiers');
-    assert.ok(await page.evaluate((expected) =>
-      getComputedStyle(document.body, '::before').backgroundImage.includes(`/img/${expected}`), image));
     await page.locator('.back').click();
     await page.locator('#new-game').filter({ hasText: newGame }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
