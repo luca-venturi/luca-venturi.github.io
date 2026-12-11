@@ -3,100 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071125">
+  <meta name="theme-color" content="#11172b">
   <title>Slitherlink</title>
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <style>
     :root {
       color-scheme: dark;
-      font-family: Geist, Inter, system-ui, sans-serif;
-      background: #071125;
+      background: #11172b;
+      font-family: "IBM Plex Mono", "Fira Code", ui-monospace, Consolas, monospace;
     }
 
     body { margin: 0; }
 
     main {
-      position: relative;
-      isolation: isolate;
       display: grid;
       place-items: center;
-      box-sizing: border-box;
       min-height: 100vh;
       min-height: 100svh;
-      padding: 24px;
-      background: radial-gradient(ellipse at 50% 47%, #162c55, #071125 53%, #040b19);
+      padding-inline: 1rem;
     }
 
-    main::before {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      content: "";
-      background: radial-gradient(circle, #a4dfff55 1px, transparent 1.5px) center / 29px 29px;
-      mask-image: radial-gradient(ellipse 390px 310px at center, black, transparent);
-    }
-
-    .play {
-      position: relative;
-      display: inline-block;
-      overflow: hidden;
-      box-sizing: border-box;
-      max-width: 100%;
-      padding: .52em 1.03em .59em;
-      border: 1px solid #d7feff;
-      border-radius: .4em;
-      background: linear-gradient(115deg, #dbfcff, #7cecff 54%, #82f1d4);
-      box-shadow: inset 0 1px 0 #fff9, 0 0 0 7px #a9f9ff19, 0 0 46px #49dafa55,
-        0 14px 42px #020710aa;
-      color: #091b2d;
-      font-size: clamp(2rem, 8vw, 3.75rem);
-      font-weight: 760;
-      line-height: 1.05;
-      letter-spacing: -.065em;
-      text-align: center;
+    a {
+      padding: .45em;
+      color: #ee72f1;
+      font-size: clamp(1.25rem, 4vw, 1.625rem);
+      line-height: 1.4;
       text-decoration: none;
-      transition: transform 180ms ease, box-shadow 180ms ease;
-      -webkit-tap-highlight-color: transparent;
+      text-underline-offset: .22em;
     }
 
-    .play::after {
-      position: absolute;
-      inset: 0;
-      content: "";
-      background: linear-gradient(105deg, transparent 36%, #fff9 49%, transparent 63%);
-      transform: translateX(-100%);
-      pointer-events: none;
-      animation: shine 4.8s ease-in-out infinite;
-    }
+    a:hover { text-decoration: underline; }
 
-    .play:hover {
-      transform: translateY(-3px);
-      box-shadow: inset 0 1px 0 #fff9, 0 0 0 8px #a9f9ff25, 0 0 66px #49dafa85,
-        0 19px 46px #020710bb;
-    }
-
-    .play:active { transform: translateY(1px); }
-
-    .play:focus-visible {
-      outline: 2px solid #e4fcff;
-      outline-offset: 10px;
-    }
-
-    @keyframes shine {
-      0%, 15% { transform: translateX(-100%); }
-      36%, 100% { transform: translateX(100%); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .play { transition: none; }
-      .play:hover, .play:active { transform: none; }
-      .play::after { animation: none; }
+    a:focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 3px;
     }
   </style>
 </head>
 <body>
   <main>
-    <a class="play" href="/slitherlink/">slitherlink</a>
+    <a href="/slitherlink/">slitherlink</a>
   </main>
   <script>
     const puzzle = /^#(?:square|hex|cairo)-\d{1,2}x\d{1,2}-[1-5]-\d{1,10}$/;
